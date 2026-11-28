@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light only">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NDT Level 2 exam trainer – MT, PT and PCN/ISO 9712</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E9EBE8; --surface:#F8F9F7; --ink:#1D2124; --muted:#596166; --line:#C9CEC9;
+  --pt:#B3122E; --mt:#1F3A5F; --pcn:#6E5B0E;
+  --ok:#1D7446; --okbg:#E1F1E7; --bad:#B3122E; --badbg:#F8E2E5;
+  --accent:var(--mt);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ---------- header & tabs ---------- */
+header.top{max-width:1120px;margin:0 auto;padding:28px 20px 0}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.brand h1{margin:0;font-size:clamp(1.5rem,3vw,2.1rem);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.brand p{margin:0;color:var(--muted);font-size:.95rem;max-width:62ch}
+nav.tabs{display:flex;gap:4px;margin-top:22px;overflow-x:auto;border-bottom:2px solid var(--line);scrollbar-width:thin}
+nav.tabs button{flex:0 0 auto;border:0;background:none;padding:12px 16px 10px;font-weight:600;color:var(--muted);border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap}
+nav.tabs button .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;vertical-align:1px}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--tabc)}
+nav.tabs .sep{width:1px;background:var(--line);margin:10px 6px}
+main{max-width:1120px;margin:0 auto;padding:22px 20px 60px}
+.panel{display:none}
+.panel.active{display:block}
+[data-k-acc="mt"]{--accent:var(--mt)} [data-k-acc="pt"]{--accent:var(--pt)} [data-k-acc="pcn"]{--accent:var(--pcn)}
+
+/* ---------- quiz ---------- */
+.qbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:16px}
+.qbar .ttl{font-weight:700;font-size:1.05rem;margin-right:auto}
+.stat{font-size:.9rem;color:var(--muted)}
+.stat b{color:var(--ink);font-variant-numeric:tabular-nums}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.timer.late{color:var(--bad);border-color:var(--bad)}
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:6px;font-weight:600;font-size:.92rem}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.qwrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:start}
+@media (max-width:860px){.qwrap{grid-template-columns:1fr}}
+.qcard{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:8px;padding:22px 24px}
+.qnum{font-size:3rem;font-weight:800;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.qnum small{font-size:1rem;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:4px}
+.qtext{font-size:1.15rem;font-weight:600;margin:14px 0 18px;max-width:70ch}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:12px 14px;line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .lt{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;border:1.5px solid var(--line);background:var(--surface)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right .lt{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong .lt{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.opt.dim{opacity:.55}
+.fb{margin-top:16px;padding:14px 16px;border-radius:8px;font-size:.95rem}
+.fb.ok{background:var(--okbg);border:1px solid var(--ok)}
+.fb.no{background:var(--badbg);border:1px solid var(--bad)}
+.fb strong{display:block;margin-bottom:4px}
+.fb .why{color:var(--ink);opacity:.9}
+.qnav{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.qnav .grow{flex:1}
+.side{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px}
+.side h3{margin:0 0 10px;font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.grid button{aspect-ratio:1;border:1px solid var(--line);background:var(--bg);border-radius:4px;font-size:.75rem;font-weight:600;padding:0;font-variant-numeric:tabular-nums}
+.grid button.r{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.grid button.w{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.grid button.cur{outline:2px solid var(--ink);outline-offset:1px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.side .meter{height:8px;border-radius:4px;background:var(--bg);margin-top:14px;overflow:hidden;border:1px solid var(--line)}
+.side .meter span{display:block;height:100%;background:var(--accent)}
+.side .hint{font-size:.8rem;color:var(--muted);margin-top:12px}
+.results{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:24px;margin-bottom:20px}
+.results .big{font-size:3.4rem;font-weight:800;line-height:1;letter-spacing:-.03em}
+.results .verdict{font-weight:700;font-size:1.1rem;margin-top:6px}
+.results .verdict.pass{color:var(--ok)} .results .verdict.fail{color:var(--bad)}
+.results ol{padding-left:22px;margin:16px 0 0}
+.results li{margin-bottom:12px}
+.results li .ya{color:var(--bad)} .results li .ca{color:var(--ok)}
+
+/* ---------- instruction forms ---------- */
+.ftools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.ftools .prog{margin-right:auto;font-size:.92rem;color:var(--muted)}
+.ftools .prog b{color:var(--ink)}
+.ftools label{display:flex;gap:6px;align-items:center;font-size:.9rem;font-weight:600}
+.fintro{font-size:.92rem;color:var(--muted);margin:0 0 16px;max-width:80ch}
+.sheets{overflow-x:auto;padding-bottom:6px}
+.sheet{background:#fff;color:#000;width:100%;min-width:900px;margin:0 auto 22px;padding:26px 30px 18px;box-shadow:0 1px 3px rgba(0,0,0,.25);font-family:"Times New Roman",Times,"Liberation Serif",serif;font-size:13.5px;line-height:1.35}
+.sheet .formtop{font-weight:700;font-size:14px;margin-bottom:10px}
+.sheet .formfoot{font-family:Calibri,Carlito,Arial,sans-serif;font-size:11px;margin-top:12px}
+table.ft{width:100%;border-collapse:collapse;table-layout:fixed}
+table.ft td,table.ft th{border:1px solid #000;padding:4px 6px;vertical-align:top}
+table.ft th{font-weight:700;text-align:center;background:#f3f3f3}
+.lb{font-weight:700;display:block;font-size:12.5px}
+.ctr{text-align:center}
+.secth{font-weight:700;text-align:center;background:#efefef}
+textarea.f,input.f{width:100%;border:0;border-bottom:1px dotted #8aa0c8;background:#EEF3FF;color:#000;font-family:inherit;font-size:13.5px;line-height:1.35;padding:2px 4px;resize:none;overflow:hidden;display:block;min-height:22px}
+textarea.f:focus,input.f:focus{outline:2px solid #2b5fd9;background:#fff}
+input.f.inl{display:inline-block;width:auto;min-width:90px}
+.model{display:none;margin-top:3px;padding:3px 5px;font-size:12px;font-family:Arial,sans-serif;background:#FFF6D6;border-left:3px solid #C99A06;color:#3b3000;white-space:pre-wrap}
+.show-model .model{display:block}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700}
+.logo .oval{width:58px;height:34px;border-radius:50%;border:3px solid #D21F2B;display:grid;place-items:center;color:#D21F2B;font-weight:800;font-size:13px;font-family:Arial,sans-serif}
+.box{border:1px solid #000;padding:10px 14px;margin:10px 0}
+.steprow{display:grid;grid-template-columns:28px 1fr;gap:6px;margin-bottom:6px;align-items:start}
+.steprow b{padding-top:3px}
+.flow{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:8px 0 8px 120px}
+.flow input.f{width:230px;text-align:center;border:1px solid #000;background:#EEF3FF;font-size:16px;padding:5px}
+.flow .ar{margin-left:110px;font-size:14px;line-height:1}
+.sketch{display:flex;justify-content:center;margin:6px 0}
+.sketch svg{max-width:560px;width:100%;height:auto}
+.dimrow{display:flex;justify-content:center;gap:24px;font-weight:700;flex-wrap:wrap}
+.dimrow span{display:flex;align-items:center;gap:6px}
+.dimrow input.f{width:110px}
+.scanpat{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:8px 0}
+.scanpat svg{width:100%;height:auto;border:1px solid #000}
+
+/* ---------- password gate ---------- */
+body.locked header.top, body.locked main{display:none}
+.gate{display:none;min-height:100vh;min-height:100dvh;place-items:center;padding:24px}
+body.locked .gate{display:grid}
+.gate form{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--mt);border-radius:8px;padding:28px 26px}
+.gate h2{margin:0 0 4px;font-size:1.4rem;letter-spacing:-.01em}
+.gate p{margin:0 0 18px;color:var(--muted);font-size:.92rem}
+.gate label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+.gate input{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.gate input:focus{border-color:var(--mt);outline:none}
+.gate .row{display:flex;gap:10px;margin-top:14px;align-items:center}
+.gate .row .btn{flex:0 0 auto}
+.gate .msg{min-height:1.4em;margin-top:12px;font-size:.9rem;color:var(--bad)}
+.gate .shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+
+@media print{
+  body{background:#fff}
+  header.top,.ftools,.fintro,nav.tabs,.panel:not(.active){display:none!important}
+  main{padding:0;max-width:none}
+  .sheets{overflow:visible}
+  .sheet{box-shadow:none;min-width:0;padding:0;margin:0;page-break-after:always;break-after:page}
+  textarea.f,input.f{background:none;border-bottom:1px dotted #999}
+  .model{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body class="locked">
+
+<div class="gate">
+  <form id="gateForm" autocomplete="off">
+    <h2>NDT Level 2 exam trainer</h2>
+    <p>Enter your 6-digit PIN to open the trainer.</p>
+    <label for="gatePw">PIN</label>
+    <input id="gatePw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" autofocus required style="font-size:1.6rem;letter-spacing:.5em;text-align:center">
+    <div class="row">
+      <button class="btn primary" type="submit" id="gateBtn" style="--accent:var(--mt)">Unlock</button>
+      <label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:500"><input type="checkbox" id="gateShow" style="width:auto"> Show PIN</label>
+    </div>
+    <div class="msg" id="gateMsg" role="alert"></div>
+  </form>
+</div>
+
+<header class="top">
+  <div class="brand">
+    <h1>NDT Level 2 exam trainer</h1>
+    <p>Magnetic particle and penetrant testing to PCN and BS EN ISO 9712. Each test draws 40 questions at random from the question bank and shuffles the answers, so every attempt is different. Pass mark is 70%, with 2 minutes allowed per question.</p>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="mt" style="--tabc:var(--mt)" aria-selected="true"><span class="sw" style="background:var(--mt)"></span>MT theory</button>
+    <button role="tab" data-tab="pt" style="--tabc:var(--pt)" aria-selected="false"><span class="sw" style="background:var(--pt)"></span>PT theory</button>
+    <button role="tab" data-tab="pcn" style="--tabc:var(--pcn)" aria-selected="false"><span class="sw" style="background:var(--pcn)"></span>PCN and ISO 9712</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button role="tab" data-tab="ptf" style="--tabc:var(--pt)" aria-selected="false"><span class="sw" style="background:var(--pt)"></span>PT instruction writing</button>
+    <button role="tab" data-tab="mtf" style="--tabc:var(--mt)" aria-selected="false"><span class="sw" style="background:var(--mt)"></span>MT instruction writing</button>
+  </nav>
+</header>
+
+<main>
+  <section class="panel active" id="panel-mt" data-k-acc="mt" role="tabpanel"></section>
+  <section class="panel" id="panel-pt" data-k-acc="pt" role="tabpanel"></section>
+  <section class="panel" id="panel-pcn" data-k-acc="pcn" role="tabpanel"></section>
+
+  <!-- ================= PT INSTRUCTION FORM ================= -->
+  <section class="panel" id="panel-ptf" data-k-acc="pt" role="tabpanel">
+    <div class="ftools">
+      <div class="prog">Fields filled: <b class="pcount">0</b> of <b class="ptotal">0</b></div>
+      <label><input type="checkbox" class="togmodel"> Show model answers</label>
+      <button class="btn fill">Fill with model answers</button>
+      <button class="btn clear">Clear form</button>
+      <button class="btn primary print">Print or save as PDF</button>
+    </div>
+    <p class="fintro">Practise writing the Level 2 PT instruction on the training form (TF002 Rev. 0). Your entries are saved in this browser as you type. Turn on “Show model answers” to compare each field with the reference answer without overwriting your own.</p>
+    <div class="sheets">
+
+      <!-- Sheet 1 -->
+      <div class="sheet">
+        <div class="formtop">Form for Instruction Writing (Used For Training only)</div>
+        <table class="ft">
+          <colgroup><col style="width:56%"><col style="width:26%"><col style="width:18%"></colgroup>
+          <tr>
+            <td class="ctr">Instruction writing<br>to test the training sample number <b>PT</b><input class="f inl" data-k="pt.sample" style="width:110px"><br><b>Penetrant Testing (PT)</b></td>
+            <td class="ctr"><b>EN ISO 9712:2021</b><br>Sector: <input class="f inl" data-k="pt.sector" style="width:120px"></td>
+            <td class="ctr">Pg. 1 of 3</td>
+          </tr>
+        </table>
+        <table class="ft">
+          <colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup>
+          <tr>
+            <td><span class="lb">Object of test:</span><textarea class="f" data-k="pt.object" rows="1"></textarea></td>
+            <td colspan="3"><span class="lb">Examination volume:</span><textarea class="f" data-k="pt.volume" rows="1"></textarea></td>
+          </tr>
+          <tr>
+            <td><span class="lb">Material:</span><textarea class="f" data-k="pt.material" rows="1"></textarea></td>
+            <td colspan="3"><span class="lb">Geometrical dimensions, mm:</span><textarea class="f" data-k="pt.dims" rows="1"></textarea></td>
+          </tr>
+          <tr><td colspan="4" class="secth">Equipment used</td></tr>
+          <tr>
+            <td><span class="lb">Functional check:</span><textarea class="f" data-k="pt.funccheck" rows="1"></textarea></td>
+            <td><span class="lb">Penetrant:</span><textarea class="f" data-k="pt.penetrant" rows="1"></textarea></td>
+            <td><span class="lb">Cleaner:</span><textarea class="f" data-k="pt.cleaner" rows="1"></textarea></td>
+            <td><span class="lb">Developer:</span><textarea class="f" data-k="pt.developer" rows="1"></textarea></td>
+          </tr>
+          <tr>
+            <td><span class="lb">Luxmeter / UV radiometer:</span><textarea class="f" data-k="pt.luxmeter" rows="1"></textarea></td>
+            <td><span class="lb">UV irradiator:</span><textarea class="f" data-k="pt.uv" rows="1"></textarea></td>
+            <td><span class="lb">Caliper:</span><textarea class="f" data-k="pt.caliper" rows="1"></textarea></td>
+            <td><span class="lb">Magnifier measure:</span><textarea class="f" data-k="pt.magnifier" rows="1"></textarea></td>
+          </tr>
+          <tr>
+            <td colspan="2"><span class="lb">Brush:</span><textarea class="f" data-k="pt.brush" rows="1"></textarea></td>
+            <td colspan="2"><span class="lb">Fabric / cloth:</span><textarea class="f" data-k="pt.cloth" rows="1"></textarea></td>
+          </tr>
+          <tr><td colspan="4" class="secth">Options for control</td></tr>
+          <tr>
+            <td><span class="lb">Sensitivity control:</span><textarea class="f" data-k="pt.sens" rows="1"></textarea></td>
+            <td><span class="lb">The cleaning of test surface:</span><textarea class="f" data-k="pt.precleanm" rows="1"></textarea></td>
+            <td><span class="lb">Method of application, penetrant:</span><textarea class="f" data-k="pt.penapp" rows="1"></textarea></td>
+            <td><span class="lb">Time of penetration (dwell time):</span><textarea class="f" data-k="pt.dwell" rows="1"></textarea></td>
+          </tr>
+          <tr>
+            <td><span class="lb">The method of intermediate cleaning:</span><textarea class="f" data-k="pt.intclean" rows="2"></textarea></td>
+            <td><span class="lb">Drying time after cleaning:</span><textarea class="f" data-k="pt.drytime" rows="1"></textarea></td>
+            <td><span class="lb">Method of application, developer:</span><textarea class="f" data-k="pt.devapp" rows="1"></textarea></td>
+            <td><span class="lb">Inspection time:</span><textarea class="f" data-k="pt.insptime" rows="2"></textarea></td>
+          </tr>
+          <tr>
+            <td colspan="4"><span class="lb">Coating thickness:</span><textarea class="f" data-k="pt.coating" rows="1"></textarea></td>
+          </tr>
+          <tr><td colspan="2" class="secth">Conditions of the control</td><td colspan="2" class="secth">Normative documents</td></tr>
+          <tr>
+            <td><span class="lb">Surface roughness:</span><textarea class="f" data-k="pt.rough" rows="1"></textarea>
+                <span class="lb" style="margin-top:6px">The temperature of the object:</span><textarea class="f" data-k="pt.temp" rows="1"></textarea></td>
+            <td><span class="lb">Illumination:</span><textarea class="f" data-k="pt.illum" rows="1"></textarea>
+                <span class="lb" style="margin-top:6px">Irradiance:</span><textarea class="f" data-k="pt.irr" rows="1"></textarea></td>
+            <td colspan="2"><span class="lb">Test method:</span><textarea class="f" data-k="pt.method" rows="1"></textarea>
+                <span class="lb" style="margin-top:6px">Acceptance criteria:</span><textarea class="f" data-k="pt.accept" rows="1"></textarea></td>
+          </tr>
+          <tr><td colspan="2" class="secth">Sketch of the sample</td><td colspan="2" class="secth">Personnel requirements</td></tr>
+          <tr>
+            <td colspan="2"><textarea class="f" data-k="pt.sketchnote" rows="3"></textarea></td>
+            <td colspan="2"><textarea class="f" data-k="pt.personnel" rows="3"></textarea></td>
+          </tr>
+          <tr><td colspan="4"><span class="lb">Requirements for surface cleaning after test</span><textarea class="f" data-k="pt.postreq" rows="2"></textarea></td></tr>
+          <tr><td colspan="4">Instruction writing by: Name <input class="f inl" data-k="pt.name1" style="width:220px"> Signature <input class="f inl" data-k="pt.sign1" style="width:150px"> Date <input class="f inl" data-k="pt.date1" style="width:130px"></td></tr>
+        </table>
+        <div class="formfoot">TF002 Rev. 0</div>
+      </div>
+
+      <!-- Sheet 2 -->
+      <div class="sheet">
+        <div class="formtop">Form for Instruction Writing (Used For Training only)</div>
+        <table class="ft">
+          <colgroup><col style="width:24%"><col style="width:46%"><col style="width:18%"><col style="width:12%"></colgroup>
+          <tr>
+            <td><div class="logo"><span class="oval">ANSA</span>ANSA WENS-AQB</div></td>
+            <td class="ctr"><b>Instruction Writing</b><br>For the Training sample number <input class="f inl" data-k="pt.sample2" style="width:110px"><br><b>Penetrant Testing (PT)</b></td>
+            <td class="ctr"><b>EN ISO 9712:2021<br>Sector: Welds</b></td>
+            <td class="ctr">Pg. 2 of 3</td>
+          </tr>
+          <tr><td colspan="4" class="ctr"><b>STEP BY STEP INSTRUCTIONS FROM CLEANING TO POST CLEANING</b>
+            <div class="box" style="text-align:left">
+              <span class="lb">SCOPE:</span><textarea class="f" data-k="pt.scope" rows="2"></textarea>
+              <p style="margin:10px 0 4px"><b><u>Authorization:</u></b></p>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div><span class="lb">Written by, signature and date:</span><textarea class="f" data-k="pt.writtenby" rows="1"></textarea></div>
+                <div><span class="lb">Approved by, signature and date:</span><textarea class="f" data-k="pt.approvedby" rows="1"></textarea></div>
+              </div>
+              <span class="lb" style="margin-top:10px">REFERENCE DOCUMENTS:</span><textarea class="f" data-k="pt.refs" rows="7"></textarea>
+              <span class="lb" style="margin-top:10px">REQUIREMENTS FOR PERSONNEL:</span><textarea class="f" data-k="pt.persreq" rows="2"></textarea>
+            </div>
+          </td></tr>
+          <tr>
+            <td><b>Instruction written by:</b></td>
+            <td><b>Name:</b> <input class="f inl" data-k="pt.name2" style="width:70%"></td>
+            <td colspan="2"><b>Signature, date and place:</b><input class="f" data-k="pt.sign2"></td>
+          </tr>
+        </table>
+        <div class="formfoot">TF002 Rev. 0</div>
+      </div>
+
+      <!-- Sheet 3 sketch -->
+      <div class="sheet">
+        <div class="formtop">Form for Instruction Writing (Used For Training only)</div>
+        <p class="ctr"><b>PRODUCT</b></p>
+        <div class="sketch">
+          <svg viewBox="0 0 560 250" xmlns="http://www.w3.org/2000/svg" aria-label="Sketch of butt welded plate">
+            <g fill="none" stroke="#000" stroke-width="1.3">
+              <polygon points="60,150 330,150 500,60 230,60"/>
+              <polygon points="60,150 330,150 330,175 60,175"/>
+              <polygon points="330,150 500,60 500,85 330,175"/>
+              <line x1="175" y1="150" x2="345" y2="60"/><line x1="215" y1="150" x2="385" y2="60"/>
+              <path d="M345,60 Q365,50 385,60"/>
+              <path d="M175,150 Q195,140 215,150" />
+              <line x1="60" y1="195" x2="330" y2="195"/><line x1="60" y1="188" x2="60" y2="202"/><line x1="330" y1="188" x2="330" y2="202"/>
+              <line x1="345" y1="185" x2="515" y2="95"/>
+              <line x1="512" y1="60" x2="512" y2="85"/>
+            </g>
+            <polygon points="175,150 215,150 195,176" fill="#000"/>
+            <g font-family="Times New Roman,serif" font-size="13" fill="#000">
+              <text x="170" y="215">Length</text><text x="440" y="155">Width</text><text x="518" y="77">t</text>
+              <text x="355" y="42">Weld cap</text><text x="120" y="120">HAZ + 10 mm each side</text>
+            </g>
+          </svg>
+        </div>
+        <div class="dimrow">
+          <span>LENGTH = <input class="f" data-k="pt.len"></span>
+          <span>WIDTH = <input class="f" data-k="pt.wid"></span>
+          <span>THICKNESS = <input class="f" data-k="pt.thk"></span>
+        </div>
+        <p class="ctr" style="margin-top:14px"><b>AREA TO BE INSPECTED:</b></p>
+        <textarea class="f" data-k="pt.area" rows="1" style="max-width:640px;margin:0 auto;text-align:center"></textarea>
+        <div class="formfoot">TF002 Rev. 0</div>
+      </div>
+
+      <!-- Sheet 4 equipment, conditions, steps -->
+      <div class="sheet">
+        <div class="formtop">Form for Instruction Writing (Used For Training only)</div>
+        <span class="lb">EQUIPMENT:</span>
+        <textarea class="f" data-k="pt.equiplist" rows="8"></textarea>
+        <p class="ctr" style="margin:14px 0 6px"><b>TEST CONDITION INCLUDING PREPARATION FOR TESTING</b></p>
+        <table class="ft">
+          <colgroup><col style="width:22%"><col></colgroup>
+          <tr><td><b>Pre-cleaning:</b></td><td><textarea class="f" data-k="pt.precl" rows="2"></textarea></td></tr>
+          <tr><td><b>Surface temperature:</b></td><td><textarea class="f" data-k="pt.surftemp" rows="1"></textarea></td></tr>
+          <tr><td><b>Surface condition:</b></td><td><textarea class="f" data-k="pt.surfcond" rows="1"></textarea></td></tr>
+          <tr><td><b>Post-cleaning:</b></td><td><textarea class="f" data-k="pt.postcl" rows="2"></textarea></td></tr>
+        </table>
+        <p class="ctr" style="margin:14px 0 6px"><b>STEP BY STEP INSTRUCTIONS FROM CLEANING TO POST CLEANING</b></p>
+        <div class="steprow"><b>a)</b><textarea class="f" data-k="pt.sa" rows="1"></textarea></div>
+        <div class="steprow"><b>b)</b><textarea class="f" data-k="pt.sb" rows="1"></textarea></div>
+        <div class="steprow"><b>c)</b><textarea class="f" data-k="pt.sc" rows="2"></textarea></div>
+        <div class="steprow"><b>d)</b><textarea class="f" data-k="pt.sd" rows="2"></textarea></div>
+        <div class="steprow"><b>e)</b><textarea class="f" data-k="pt.se" rows="2"></textarea></div>
+        <div class="steprow"><b>f)</b><textarea class="f" data-k="pt.sf" rows="2"></textarea></div>
+        <div class="steprow"><b>g)</b><textarea class="f" data-k="pt.sg" rows="2"></textarea></div>
+        <div class="steprow"><b>h)</b><textarea class="f" data-k="pt.sh" rows="1"></textarea></div>
+        <div class="steprow"><b>Note</b><textarea class="f" data-k="pt.snote" rows="1"></textarea></div>
+        <div class="formfoot">TF002 Rev. 0</div>
+      </div>
+
+      <!-- Sheet 5 flow chart -->
+      <div class="sheet">
+        <div class="formtop">Form for Instruction Writing (Used For Training only)</div>
+        <p><b>Process Flow Chart</b></p>
+        <div class="flow">
+          <input class="f" data-k="pt.fc1"><span class="ar">↓</span>
+          <input class="f" data-k="pt.fc2"><span class="ar">↓</span>
+          <input class="f" data-k="pt.fc3"><span class="ar">↓</span>
+          <input class="f" data-k="pt.fc4"><span class="ar">↓</span>
+          <input class="f" data-k="pt.fc5"><span class="ar">↓</span>
+          <input class="f" data-k="pt.fc6"><span class="ar">↓</span>
+          <input class="f" data-k="pt.fc7"><span class="ar">↓</span>
+          <input class="f" data-k="pt.fc8">
+        </div>
+        <span class="lb" style="margin-top:14px">Post test procedure:</span>
+        <textarea class="f" data-k="pt.posttest" rows="2"></textarea>
+        <div class="formfoot">TF002 Rev. 0</div>
+      </div>
+
+      <!-- Sheet 6 recording, acceptance -->
+      <div class="sheet">
+        <div class="formtop">Form for Instruction Writing (Used For Training only)</div>
+        <p><b><u>Recording and Classifying Results</u></b></p>
+        <div class="steprow"><b>1)</b><textarea class="f" data-k="pt.rc1" rows="1"></textarea></div>
+        <div class="steprow"><b>2)</b><textarea class="f" data-k="pt.rc2" rows="1"></textarea></div>
+        <div class="steprow"><b>3)</b><textarea class="f" data-k="pt.rc3" rows="1"></textarea></div>
+        <div class="steprow"><b>4)</b><textarea class="f" data-k="pt.rc4" rows="1"></textarea></div>
+        <div class="steprow"><b>5)</b><textarea class="f" data-k="pt.rc5" rows="1"></textarea></div>
+        <div class="steprow"><b>6)</b><textarea class="f" data-k="pt.rc6" rows="1"></textarea></div>
+        <p style="margin-top:14px"><b><u>Acceptance Criteria</u></b> (BS EN ISO 23277, Table 1, acceptance levels for indications, dimensions in mm)</p>
+        <table class="ft" style="max-width:620px">
+          <tr><th rowspan="2">Type of indication</th><th colspan="3">Acceptance level<sup>a</sup></th></tr>
+          <tr><th>1</th><th>2</th><th>3</th></tr>
+          <tr><td class="ctr">Linear indication<br><i>l</i> = length of indication</td><td class="ctr"><i>l</i> ≤ 2</td><td class="ctr"><i>l</i> ≤ 4</td><td class="ctr"><i>l</i> ≤ 8</td></tr>
+          <tr><td class="ctr">Nonlinear indication<br><i>d</i> = major axis dimension</td><td class="ctr"><i>d</i> ≤ 4</td><td class="ctr"><i>d</i> ≤ 6</td><td class="ctr"><i>d</i> ≤ 8</td></tr>
+          <tr><td colspan="4" style="font-size:12px"><sup>a</sup> Acceptance levels 2 and 3 can be specified with a suffix “X”, which denotes that all linear indications detected shall be evaluated to level 1. However, the probability of detection of indications smaller than those denoted by the original acceptance level can be low.</td></tr>
+        </table>
+        <span class="lb" style="margin-top:10px">Acceptance level specified for this sample:</span><textarea class="f" data-k="pt.acclevel" rows="1" style="max-width:620px"></textarea>
+        <span class="lb" style="margin-top:12px">Reporting of the result:</span><textarea class="f" data-k="pt.reportres" rows="2"></textarea>
+        <div class="formfoot">TF002 Rev. 0</div>
+      </div>
+
+      <!-- Sheet 7 report content -->
+      <div class="sheet">
+        <div class="formtop">Form for Instruction Writing (Used For Training only)</div>
+        <p><b>The test report shall contain the following information, in reference to this document:</b></p>
+        <textarea class="f" data-k="pt.reportlist" rows="16"></textarea>
+        <div class="formfoot">TF002 Rev. 0</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MT INSTRUCTION FORM ================= -->
+  <section class="panel" id="panel-mtf" data-k-acc="mt" role="tabpanel">
+    <div class="ftools">
+      <div class="prog">Fields filled: <b class="pcount">0</b> of <b class="ptotal">0</b></div>
+      <label><input type="checkbox" class="togmodel"> Show model answers</label>
+      <button class="btn fill">Fill with model answers</button>
+      <button class="btn clear">Clear form</button>
+      <button class="btn primary print">Print or save as PDF</button>
+    </div>
+    <p class="fintro">Practise writing the Level 2 MT instruction on the training form. Your entries are saved in this browser as you type. Turn on “Show model answers” to compare each field with the reference answer without overwriting your own.</p>
+    <div class="sheets">
+
+      <!-- Sheet 1 -->
+      <div class="sheet">
+        <table class="ft">
+          <colgroup><col style="width:56%"><col style="width:28%"><col style="width:16%"></colgroup>
+          <tr>
+            <td class="ctr"><b>Instruction Writing</b><br>Instruction writing to test the sample number <b>MT</b><input class="f inl" data-k="mt.sample" style="width:110px"><br>by magnetic particle testing (MT)</td>
+            <td class="ctr"><b>EN ISO 9712:2021</b><br>Sector: <input class="f inl" data-k="mt.sector" style="width:120px"></td>
+            <td class="ctr">Pp. 1 of 2</td>
+          </tr>
+        </table>
+        <table class="ft">
+          <colgroup><col span="9" style="width:11.1%"></colgroup>
+          <tr>
+            <td colspan="5"><span class="lb">OBJECT OF TEST:</span><textarea class="f" data-k="mt.object" rows="1"></textarea>
+              <span class="lb" style="margin-top:4px">TESTING AREA:</span><textarea class="f" data-k="mt.area" rows="1"></textarea>
+              <span class="lb" style="margin-top:4px">PURPOSE OF TEST:</span><textarea class="f" data-k="mt.purpose" rows="1"></textarea></td>
+            <td colspan="2"><span class="lb">MATERIAL:</span><textarea class="f" data-k="mt.material" rows="1"></textarea>
+              <span class="lb" style="margin-top:4px">MAGNETIC CHARACTERISTICS:</span><textarea class="f" data-k="mt.magchar" rows="1"></textarea></td>
+            <td colspan="2"><span class="lb">GEOMETRIC DIMENSIONS:</span><textarea class="f" data-k="mt.dims" rows="2"></textarea></td>
+          </tr>
+          <tr><td colspan="9" class="secth">Equipment used</td></tr>
+          <tr>
+            <td colspan="3"><span class="lb">Flaw detector (magnetizer):</span><textarea class="f" data-k="mt.flaw" rows="2"></textarea></td>
+            <td colspan="3"><span class="lb">Magnetometer:</span><textarea class="f" data-k="mt.magnetometer" rows="2"></textarea></td>
+            <td colspan="3"><span class="lb">Suspension (brand code):</span><textarea class="f" data-k="mt.susp" rows="2"></textarea></td>
+          </tr>
+          <tr>
+            <td colspan="2"><span class="lb">Luxmeter / UV radiometer:</span><textarea class="f" data-k="mt.lux" rows="2"></textarea></td>
+            <td><span class="lb">UV irradiator:</span><textarea class="f" data-k="mt.uv" rows="1"></textarea></td>
+            <td colspan="2"><span class="lb">Ruler:</span><textarea class="f" data-k="mt.ruler" rows="1"></textarea></td>
+            <td><span class="lb">Magnifier:</span><textarea class="f" data-k="mt.magn" rows="1"></textarea></td>
+            <td><span class="lb">Lamp:</span><textarea class="f" data-k="mt.lamp" rows="1"></textarea></td>
+            <td colspan="2"><span class="lb">Check sample:</span><textarea class="f" data-k="mt.check" rows="2"></textarea></td>
+          </tr>
+          <tr><td colspan="9" class="secth">Test procedure</td></tr>
+          <tr style="font-size:12px;font-weight:700;text-align:center">
+            <td colspan="2">Magnetization method</td><td>Type of magnetization</td><td>Magnetization mode</td><td>Magnetic field strength H (kA/m)</td><td>Current strength I (A)</td><td>Distance between contacts (poles) d (mm)</td><td>Number of turns N (pcs)</td><td>Retentivity / residual field</td>
+          </tr>
+          <tr>
+            <td colspan="2"><textarea class="f" data-k="mt.tp1" rows="2"></textarea></td>
+            <td><textarea class="f" data-k="mt.tp2" rows="2"></textarea></td>
+            <td><textarea class="f" data-k="mt.tp3" rows="2"></textarea></td>
+            <td><textarea class="f" data-k="mt.tp4" rows="2"></textarea></td>
+            <td><textarea class="f" data-k="mt.tp5" rows="2"></textarea></td>
+            <td><textarea class="f" data-k="mt.tp6" rows="2"></textarea></td>
+            <td><textarea class="f" data-k="mt.tp7" rows="2"></textarea></td>
+            <td><textarea class="f" data-k="mt.tp8" rows="2"></textarea></td>
+          </tr>
+          <tr><td colspan="5" class="secth">Conditions of the test</td><td colspan="4" class="secth">Regulatory documents</td></tr>
+          <tr>
+            <td><span class="lb">Access:</span><textarea class="f" data-k="mt.access" rows="1"></textarea></td>
+            <td><span class="lb">Test surface condition:</span><textarea class="f" data-k="mt.surf" rows="1"></textarea></td>
+            <td><span class="lb">Temperature of test:</span><textarea class="f" data-k="mt.temp" rows="1"></textarea></td>
+            <td><span class="lb">UV irradiation:</span><textarea class="f" data-k="mt.uvirr" rows="1"></textarea></td>
+            <td><span class="lb">Illumination:</span><textarea class="f" data-k="mt.illum" rows="1"></textarea></td>
+            <td colspan="4"><span class="lb">Test method:</span><textarea class="f" data-k="mt.method" rows="1"></textarea>
+              <span class="lb" style="margin-top:4px">Acceptance criteria:</span><textarea class="f" data-k="mt.accept" rows="1"></textarea></td>
+          </tr>
+          <tr><td colspan="5" class="secth">Sketch of the sample</td><td colspan="4" class="secth">Personnel requirements</td></tr>
+          <tr>
+            <td colspan="5"><textarea class="f" data-k="mt.sketchnote" rows="3"></textarea></td>
+            <td colspan="4"><textarea class="f" data-k="mt.personnel" rows="3"></textarea></td>
+          </tr>
+          <tr><td colspan="9"><span class="lb">Requirements for cleaning the surface of the sample after the test</span><textarea class="f" data-k="mt.postreq" rows="2"></textarea></td></tr>
+          <tr><td colspan="9">Instruction writing: Name <input class="f inl" data-k="mt.name1" style="width:240px"> Signature <input class="f inl" data-k="mt.sign1" style="width:150px"> Date <input class="f inl" data-k="mt.date1" style="width:130px"></td></tr>
+        </table>
+      </div>
+
+      <!-- Sheet 2 -->
+      <div class="sheet">
+        <span class="lb">SCOPE:</span><textarea class="f" data-k="mt.scope" rows="2"></textarea>
+        <p style="margin:10px 0 4px"><b><u>Authorization:</u></b></p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><span class="lb">Written by, signature and date:</span><textarea class="f" data-k="mt.writtenby" rows="1"></textarea></div>
+          <div><span class="lb">Approved by, signature and date:</span><textarea class="f" data-k="mt.approvedby" rows="1"></textarea></div>
+        </div>
+        <span class="lb" style="margin-top:12px">REFERENCE DOCUMENTS:</span><textarea class="f" data-k="mt.refs" rows="6"></textarea>
+        <span class="lb" style="margin-top:12px">QUALIFICATION AND CERTIFICATION OF PERSONNEL:</span><textarea class="f" data-k="mt.qual" rows="2"></textarea>
+        <table class="ft" style="margin-top:12px">
+          <colgroup><col style="width:26%"><col></colgroup>
+          <tr><td><b>EQUIPMENT USED:</b></td><td><textarea class="f" data-k="mt.equiplist" rows="5"></textarea></td></tr>
+          <tr><td><b>DETECTION MEDIA:</b></td><td><textarea class="f" data-k="mt.media" rows="3"></textarea></td></tr>
+          <tr><td><b>Products / area to be tested:</b></td><td>
+            <span class="lb">Component identification:</span><textarea class="f" data-k="mt.compid" rows="1"></textarea>
+            <span class="lb" style="margin-top:4px">Type of weld:</span><textarea class="f" data-k="mt.weldtype" rows="1"></textarea>
+            <span class="lb" style="margin-top:4px">Dimension of sample:</span><textarea class="f" data-k="mt.dim2" rows="1"></textarea>
+            <span class="lb" style="margin-top:4px">Area to be tested:</span><textarea class="f" data-k="mt.area2" rows="1"></textarea>
+            <span class="lb" style="margin-top:4px">Overlap:</span><textarea class="f" data-k="mt.overlap" rows="1"></textarea>
+          </td></tr>
+        </table>
+      </div>
+
+      <!-- Sheet 3 sketch + test conditions -->
+      <div class="sheet">
+        <div class="box">
+          <div class="sketch">
+            <svg viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg" aria-label="Sketch of electromagnetic yoke across weld">
+              <g fill="none" stroke="#000" stroke-width="1.6">
+                <path d="M30,210 Q60,150 140,140 L470,120 Q540,130 530,175 Q520,235 420,240 L90,248 Q20,245 30,210 Z"/>
+                <path d="M235,245 Q250,190 275,130" stroke-width="10" stroke="#555"/>
+                <path d="M235,245 Q250,190 275,130" stroke-width="7" stroke="#bbb" stroke-dasharray="4 3"/>
+                <rect x="140" y="40" width="250" height="34" rx="12"/>
+                <rect x="145" y="74" width="40" height="70" rx="6"/>
+                <rect x="345" y="74" width="40" height="70" rx="6"/>
+                <rect x="152" y="144" width="26" height="40"/>
+                <rect x="352" y="144" width="26" height="40"/>
+                <line x1="390" y1="57" x2="440" y2="57"/><rect x="438" y="50" width="14" height="14" rx="4"/>
+                <line x1="165" y1="205" x2="365" y2="205"/><line x1="165" y1="198" x2="165" y2="212"/><line x1="365" y1="198" x2="365" y2="212"/>
+                <line x1="105" y1="195" x2="165" y2="195"/><line x1="365" y1="195" x2="425" y2="195"/>
+              </g>
+              <g fill="#000" opacity=".35"><rect x="200" y="160" width="130" height="30"/></g>
+              <g font-family="Times New Roman,serif" font-size="15" fill="#000">
+                <text x="258" y="225" font-style="italic">d</text><text x="118" y="188">25</text><text x="392" y="188">25</text>
+                <text x="210" y="155">1 = effective area</text><text x="440" y="110">Weld</text>
+              </g>
+            </svg>
+          </div>
+          <span class="lb">Sketch notes (pole spacing, effective area, scan direction):</span>
+          <textarea class="f" data-k="mt.sketchtxt" rows="2"></textarea>
+          <p style="margin:12px 0 4px"><b><u>Test conditions:</u></b></p>
+          <div class="steprow"><b>a)</b><textarea class="f" data-k="mt.tca" rows="1"></textarea></div>
+          <div class="steprow"><b>b)</b><textarea class="f" data-k="mt.tcb" rows="1"></textarea></div>
+          <div class="steprow"><b>c)</b><textarea class="f" data-k="mt.tcc" rows="1"></textarea></div>
+          <div class="steprow"><b>d)</b><textarea class="f" data-k="mt.tcd" rows="1"></textarea></div>
+          <div class="steprow"><b>e)</b><textarea class="f" data-k="mt.tce" rows="1"></textarea></div>
+        </div>
+      </div>
+
+      <!-- Sheet 4 detailed instructions -->
+      <div class="sheet">
+        <div class="box">
+          <p style="margin:0 0 8px"><b>DETAILED INSTRUCTIONS:</b></p>
+          <div class="steprow" style="grid-template-columns:62px 1fr"><b>STEP 1:</b><textarea class="f" data-k="mt.s1" rows="1"></textarea></div>
+          <div class="steprow" style="grid-template-columns:62px 1fr"><b>STEP 2:</b><textarea class="f" data-k="mt.s2" rows="1"></textarea></div>
+          <div class="steprow" style="grid-template-columns:62px 1fr"><b>STEP 3:</b><textarea class="f" data-k="mt.s3" rows="1"></textarea></div>
+          <div class="steprow" style="grid-template-columns:62px 1fr"><b>STEP 4:</b><textarea class="f" data-k="mt.s4" rows="1"></textarea></div>
+          <div class="steprow" style="grid-template-columns:62px 1fr"><b>STEP 5:</b><textarea class="f" data-k="mt.s5" rows="2"></textarea></div>
+          <div class="steprow" style="grid-template-columns:62px 1fr"><b>STEP 6:</b><textarea class="f" data-k="mt.s6" rows="2"></textarea></div>
+          <div class="scanpat">
+            <svg viewBox="0 0 400 120" xmlns="http://www.w3.org/2000/svg" aria-label="Yoke positions, field across the weld">
+              <rect x="0" y="52" width="400" height="16" fill="#9C8A55"/>
+              <g fill="none" stroke="#000"><polygon points="70,20 85,32 70,44 55,32"/><polygon points="190,20 205,32 190,44 175,32"/><polygon points="310,20 325,32 310,44 295,32"/>
+              <polygon points="40,78 55,90 40,102 25,90"/><polygon points="150,78 165,90 150,102 135,90"/><polygon points="260,78 275,90 260,102 245,90"/><polygon points="365,78 380,90 365,102 350,90"/></g>
+              <g font-family="Arial" font-size="10"><text x="90" y="36">1–2</text><text x="210" y="36">3–4</text><text x="330" y="36">5–6</text><text x="60" y="94">1</text><text x="170" y="94">2–3</text><text x="280" y="94">4–5</text><text x="384" y="94">6</text></g>
+            </svg>
+            <svg viewBox="0 0 400 120" xmlns="http://www.w3.org/2000/svg" aria-label="Yoke positions, field along the weld">
+              <rect x="0" y="52" width="400" height="16" fill="#9C8A55"/>
+              <text x="170" y="64" font-family="Arial" font-size="10">Weld area</text>
+              <g fill="none" stroke="#000"><rect x="25" y="20" width="60" height="22"/><rect x="120" y="20" width="60" height="22"/><rect x="215" y="20" width="60" height="22"/><rect x="310" y="20" width="60" height="22"/>
+              <rect x="25" y="78" width="60" height="22"/><rect x="120" y="78" width="60" height="22"/><rect x="215" y="78" width="60" height="22"/><rect x="310" y="78" width="60" height="22"/></g>
+            </svg>
+          </div>
+          <div class="steprow" style="grid-template-columns:62px 1fr"><b>STEP 7:</b><textarea class="f" data-k="mt.s7" rows="2"></textarea></div>
+          <div class="steprow" style="grid-template-columns:62px 1fr"><b>STEP 8:</b><textarea class="f" data-k="mt.s8" rows="1"></textarea></div>
+          <div class="steprow" style="grid-template-columns:62px 1fr"><b>STEP 9:</b><textarea class="f" data-k="mt.s9" rows="1"></textarea></div>
+
+          <p style="margin:12px 0 4px"><b>RECORDING &amp; CLASSIFICATION OF INSPECTION RESULTS<br>ACCEPTANCE LEVELS FOR INDICATIONS FROM IMPERFECTIONS (ACCEPTANCE LEVEL <input class="f inl" data-k="mt.acclvl" style="width:60px">)</b></p>
+          <table class="ft">
+            <colgroup><col style="width:50%"><col></colgroup>
+            <tr><td>Linear indication<br><i>l</i> = length of indication</td><td><textarea class="f" data-k="mt.acclin" rows="1"></textarea></td></tr>
+            <tr><td>Non-linear indication<br><i>d</i> = major axis dimension</td><td><textarea class="f" data-k="mt.accnon" rows="1"></textarea></td></tr>
+          </table>
+          <div class="steprow" style="grid-template-columns:190px 1fr;margin-top:8px"><b>LINEAR INDICATION:</b><textarea class="f" data-k="mt.deflin" rows="1"></textarea></div>
+          <div class="steprow" style="grid-template-columns:190px 1fr"><b>NON-LINEAR INDICATION:</b><textarea class="f" data-k="mt.defnon" rows="1"></textarea></div>
+          <div class="steprow" style="grid-template-columns:190px 1fr"><b>Rejection (linear):</b><textarea class="f" data-k="mt.rejlin" rows="1"></textarea></div>
+          <div class="steprow" style="grid-template-columns:190px 1fr"><b>Rejection (non-linear):</b><textarea class="f" data-k="mt.rejnon" rows="1"></textarea></div>
+          <div class="steprow" style="grid-template-columns:190px 1fr"><b>Relevant indications:</b><textarea class="f" data-k="mt.relev" rows="1"></textarea></div>
+          <div class="steprow" style="grid-template-columns:190px 1fr"><b>Non-relevant indications:</b><textarea class="f" data-k="mt.nonrel" rows="2"></textarea></div>
+        </div>
+      </div>
+
+      <!-- Sheet 5 -->
+      <div class="sheet">
+        <div class="steprow" style="grid-template-columns:190px 1fr"><b>False indications:</b><textarea class="f" data-k="mt.false" rows="1"></textarea></div>
+        <span class="lb" style="margin-top:6px">Rejectable discontinuities:</span><textarea class="f" data-k="mt.rejrep" rows="1"></textarea>
+        <p style="margin:14px 0 4px"><b>REMOVAL OF IMPERFECTIONS</b></p>
+        <textarea class="f" data-k="mt.removal" rows="3"></textarea>
+        <span class="lb" style="margin-top:8px">Note:</span><textarea class="f" data-k="mt.note" rows="1"></textarea>
+        <p style="margin:14px 0 4px"><b>REPORTING:</b></p>
+        <textarea class="f" data-k="mt.reportlist" rows="18"></textarea>
+        <p style="margin-top:14px">Instruction Writing: Name <input class="f inl" data-k="mt.name2" style="width:240px"> Signature <input class="f inl" data-k="mt.sign2" style="width:150px"> Date <input class="f inl" data-k="mt.date2" style="width:130px"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ===================== QUESTION BANKS =====================
+   Each item: q = question, a = [correct, wrong, wrong, wrong], e = explanation.
+   Answers are shuffled at run time. */
+const BANK = {
+mt: [
+{q:"Which of these materials can be tested by magnetic particle testing?",a:["Carbon steel","Austenitic stainless steel","Aluminium alloy","Copper"],e:"MT only works on ferromagnetic materials. Austenitic stainless steel, aluminium and copper are not ferromagnetic, so PT would be used instead."},
+{q:"Which group contains only ferromagnetic elements at room temperature?",a:["Iron, nickel and cobalt","Iron, copper and chromium","Nickel, aluminium and titanium","Cobalt, zinc and manganese"],e:"Iron, nickel and cobalt are the three common ferromagnetic elements."},
+{q:"Magnetic particle testing reveals a discontinuity because:",a:["Magnetic flux leaks from the surface at the discontinuity and attracts the particles","Particles are drawn into the discontinuity by capillary action","The discontinuity reflects the magnetic field back to the yoke","The discontinuity becomes permanently magnetised"],e:"A discontinuity interrupts the flux path and creates a leakage field at the surface, which holds the particles and forms an indication."},
+{q:"For maximum detectability, a discontinuity should be oriented relative to the magnetic field at:",a:["90° (perpendicular)","0° (parallel)","15°","Orientation has no effect"],e:"Flux leakage is greatest when the discontinuity lies across the field. A discontinuity parallel to the field produces little or no leakage."},
+{q:"Why is each area of a weld tested with the field in two directions?",a:["To detect discontinuities in all orientations","To demagnetise the weld between shots","To increase the particle concentration","Because AC yokes produce a weak field"],e:"Two approximately perpendicular field directions ensure discontinuities of any orientation lie across the field in at least one of them."},
+{q:"BS EN ISO 17638 requires the two magnetisation directions to be approximately perpendicular, with a maximum deviation of:",a:["30°","5°","45°","60°"],e:"ISO 17638 asks for at least two directions approximately perpendicular to each other with a maximum deviation of 30°."},
+{q:"What tangential field strength range is recommended for testing welds to BS EN ISO 17638?",a:["2 kA/m to 6 kA/m","0.2 kA/m to 0.6 kA/m","20 kA/m to 60 kA/m","200 kA/m to 600 kA/m"],e:"ISO 9934-1 and ISO 17638 give a tangential field strength of 2 kA/m to 6 kA/m (rms) as suitable for weld testing."},
+{q:"The SI unit of magnetic field strength (H) is the:",a:["Ampere per metre (A/m)","Tesla (T)","Weber (Wb)","Henry (H)"],e:"Field strength H is measured in A/m (often kA/m). Flux density B is measured in tesla."},
+{q:"The SI unit of magnetic flux density (B) is the:",a:["Tesla","Ampere per metre","Oersted","Ampere-turn"],e:"Flux density B is measured in tesla (T). The gauss is the older CGS unit (1 T = 10 000 G)."},
+{q:"Which equation relates flux density, permeability and field strength?",a:["B = μH","B = H / μ","B = μ + H","B = I / R"],e:"Flux density equals permeability multiplied by magnetising field strength."},
+{q:"Permeability describes:",a:["How easily a material can be magnetised","The ability to retain magnetism after the field is removed","The reverse field needed to remove residual magnetism","The temperature at which magnetism is lost"],e:"High permeability means a material is easily magnetised (soft magnetic steels)."},
+{q:"Retentivity is the ability of a material to:",a:["Retain magnetism after the magnetising force is removed","Conduct electrical current","Be magnetised easily","Resist corrosion from wet suspensions"],e:"Retentivity is the residual magnetism left after the field is removed. High-retentivity materials suit the residual method."},
+{q:"Coercive force is:",a:["The reverse field needed to reduce the residual flux density to zero","The maximum flux density a material can hold","The force a yoke needs to lift its test weight","The current needed to reach saturation"],e:"Coercive force is the demagnetising field strength required to bring residual magnetism back to zero."},
+{q:"The hysteresis loop shows:",a:["The relationship between B and H through a full magnetisation cycle","Particle settlement against time","Current against prod spacing","Light intensity against distance"],e:"The B–H (hysteresis) loop shows permeability, saturation, retentivity and coercive force."},
+{q:"Above the Curie temperature a ferromagnetic material:",a:["Becomes paramagnetic and cannot be tested by MT","Becomes more permeable","Retains a permanent magnetic field","Can only be tested with DC"],e:"Above the Curie point (about 770 °C for iron) the material loses its ferromagnetic properties."},
+{q:"Alternating current magnetisation is particularly suited to surface-breaking discontinuities because of:",a:["The skin effect concentrating the field near the surface","Its deeper field penetration","Its higher residual field","Its ability to magnetise non-ferrous metals"],e:"With AC, the skin effect keeps the field near the surface, which gives good sensitivity to surface cracks and good particle mobility."},
+{q:"Which current type gives the best detection of sub-surface discontinuities?",a:["Rectified current (HWDC or FWDC)","Alternating current","High-frequency AC","Current type makes no difference"],e:"DC and rectified currents penetrate deeper than AC, so they are better for near-surface (sub-surface) discontinuities."},
+{q:"An electromagnetic yoke placed on a plate produces:",a:["A longitudinal field between the poles (magnetic flow technique)","A circular field around each pole","Current flow through the plate","No field until particles are applied"],e:"A yoke is a magnetic flow technique: flux passes through the part between the two poles."},
+{q:"With a yoke, discontinuities are best detected when they lie:",a:["Perpendicular to an imaginary line joining the two poles","Parallel to an imaginary line joining the two poles","Directly under one pole","Only outside the poles"],e:"The field runs from pole to pole, so discontinuities crossing that line give the strongest leakage field."},
+{q:"With prods (current flow technique), discontinuities are best detected when they are:",a:["Parallel to the line between the prods","Perpendicular to the line between the prods","Directly under the prod tips","Only sub-surface"],e:"Current between prods produces a circular field around the current path, which crosses discontinuities lying parallel to the current."},
+{q:"The main practical risk of using prods on a finished component is:",a:["Arc strikes or burns at the contact points","Excessive demagnetisation","Non-relevant indications from contrast paint","Ink drying too quickly"],e:"Poor contact can cause arcing and local overheating, which may damage the surface and create cracks."},
+{q:"Placing a bar inside an energised coil produces:",a:["A longitudinal field that detects transverse discontinuities","A circular field that detects longitudinal discontinuities","No field inside the bar","A field only at the bar ends"],e:"A coil gives a longitudinal field along the axis of the part, so it detects discontinuities across the axis."},
+{q:"Passing current along the length of a bar (head shot) best detects:",a:["Longitudinal discontinuities","Transverse discontinuities","Laminations parallel to the surface","Sub-surface porosity only"],e:"Current flow along the axis creates a circular field around the bar, which crosses longitudinal discontinuities."},
+{q:"A threading bar (central conductor) passed through a hollow tube is used to detect:",a:["Axial discontinuities on both the inside and outside surfaces","Circumferential discontinuities only","Laminations in the tube wall","Discontinuities at the tube ends only"],e:"The central conductor creates a circular field in the tube wall, which reveals axial discontinuities on the bore and outer surfaces, without contact with the part."},
+{q:"The right-hand rule states that when the thumb points in the direction of current:",a:["The fingers curl in the direction of the magnetic field","The fingers point to the north pole","The palm faces the discontinuity","The field runs parallel to the current"],e:"The magnetic field circles the conductor in the direction the fingers curl."},
+{q:"Compared with the dry powder method, the wet method is generally:",a:["More sensitive to fine surface cracks","Better on very hot surfaces","Unable to use fluorescent particles","Only usable with DC"],e:"Fine particles in liquid suspension have good mobility and form sharp indications from fine surface discontinuities."},
+{q:"The dry powder method is particularly useful for:",a:["Rough or hot surfaces, especially with rectified current for near-surface discontinuities","Detecting very fine fatigue cracks on smooth surfaces","Testing non-ferrous welds","Fluorescent inspection in a booth"],e:"Dry powder copes with rough and warm surfaces and, with HWDC, gives good near-surface detection."},
+{q:"In the continuous method, the detection medium is applied:",a:["While the magnetising field is on","Only after the field is switched off","Before the surface is cleaned","After demagnetisation"],e:"In the continuous method the particles are applied and allowed to settle while the field is applied. Stop ink flow just before switching off the field."},
+{q:"The residual method is only suitable for materials with:",a:["High retentivity","High permeability and low retentivity","No magnetic properties","A thick paint coating"],e:"The residual method relies on magnetism remaining after the field is removed, so the material must have high retentivity."},
+{q:"Minimum illuminance at the test surface for colour-contrast (black ink on white) inspection to ISO 3059:",a:["500 lx","20 lx","100 lx","5000 lx"],e:"ISO 3059 requires at least 500 lx at the surface for colour-contrast inspection."},
+{q:"Minimum UV-A irradiance at the test surface for fluorescent inspection to ISO 3059:",a:["10 W/m² (1000 µW/cm²)","1 W/m²","100 W/m²","500 lx"],e:"ISO 3059 requires a UV-A irradiance of at least 10 W/m² at the surface for fluorescent inspection."},
+{q:"Maximum ambient visible light for fluorescent inspection to ISO 3059:",a:["20 lx","500 lx","100 lx","0 lx exactly"],e:"Ambient visible light must not exceed 20 lx so that the fluorescent indications stand out."},
+{q:"UV-A lamps used for fluorescent inspection have a nominal peak wavelength of about:",a:["365 nm","550 nm","254 nm","700 nm"],e:"UV-A sources peak at about 365 nm. Fluorescent particles then emit yellow-green visible light."},
+{q:"The purpose of white contrast paint in MT is to:",a:["Improve contrast between black particles and the surface","Increase the field strength","Prevent corrosion during testing","Demagnetise the surface"],e:"A thin, even white coat gives a uniform background so that black ink indications are easy to see."},
+{q:"Why are components demagnetised after MT?",a:["Residual magnetism may cause arc blow, attract swarf or affect instruments and later machining","To remove the contrast paint","To make the indications permanent","Because the acceptance standard requires zero field"],e:"Residual fields can deflect welding arcs, hold debris, disturb instruments and cause problems in service or later processing."},
+{q:"AC demagnetisation is achieved by:",a:["Subjecting the part to a reversing field that gradually decreases to zero","Applying a single strong DC pulse","Heating the part to 200 °C","Washing off the magnetic ink"],e:"A reversing field that reduces to zero (for example, withdrawing the part slowly from an AC coil) leaves little residual magnetism."},
+{q:"Demagnetising with AC may not be fully effective when the part was magnetised with:",a:["DC, because the residual field lies deeper than AC penetrates","An AC yoke","Low-intensity AC","A permanent magnet held briefly"],e:"DC magnetises deep into the part. The skin effect stops AC reaching that depth, so DC demagnetisation may be needed."},
+{q:"Which device gives a quantitative measurement of tangential field strength?",a:["A Hall-effect field meter (gaussmeter or tesla meter)","A pie gauge","A Burmah-Castrol strip","A settling tube"],e:"A Hall-effect probe measures the tangential field strength in kA/m. Pie gauges and strips only show presence and direction."},
+{q:"A pie gauge or flux indicator placed on the test surface mainly shows:",a:["The presence and direction of an adequate field","The exact field strength in kA/m","The particle concentration","The depth of discontinuities"],e:"Flux indicators are qualitative: the lines that appear show the field direction and that it is strong enough."},
+{q:"Burmah-Castrol strips are used during MT to:",a:["Confirm field direction and the overall performance of the system","Measure light level at the surface","Measure residual magnetism after demagnetisation","Check the thickness of contrast paint"],e:"The artificial flaws in the strip appear when the field direction and strength, the ink and the technique are all adequate."},
+{q:"A lifting-force test on an electromagnetic yoke checks:",a:["That the yoke can produce enough magnetic pull","The current delivered by the yoke in amperes","The UV output of the lamp","The residual field in the test object"],e:"The yoke must lift a specified test weight at its pole spacing to confirm it is working correctly."},
+{q:"Which is a typical non-relevant indication in MT of welds?",a:["An indication at the fusion boundary caused by a change in permeability","A crack in the heat-affected zone","Lack of sidewall fusion breaking the surface","A toe crack"],e:"Permeability changes between weld, HAZ and parent metal can hold particles without any real discontinuity."},
+{q:"“Magnetic writing” is a non-relevant indication caused by:",a:["Local magnetisation from contact with another magnetised object","A fine surface crack","Excess contrast paint","Insufficient particle concentration"],e:"Magnetic writing forms where a magnetised part has touched another steel object. It disappears after demagnetisation and re-test."},
+{q:"Which is a false indication in MT?",a:["Particles held by lint, dirt or drying marks","An indication from a surface crack","An indication at a change of section","An indication from sub-surface porosity"],e:"False indications are not caused by flux leakage at all: they come from poor cleaning or handling."},
+{q:"An indication from a surface-breaking crack typically appears:",a:["Sharp, well defined and tightly held","Broad, fuzzy and easily removed","Perfectly circular","Only after demagnetisation"],e:"Surface cracks produce strong, narrow leakage fields that hold a sharp, crisp line of particles."},
+{q:"Indications from sub-surface discontinuities typically appear:",a:["Broader and less distinct than surface indications","Sharper than surface indications","As bright yellow lines in white light","Only with dry powder and AC"],e:"The leakage field spreads out before reaching the surface, so sub-surface indications are wider and fuzzier."},
+{q:"An excessive magnetising field can cause:",a:["Furring and heavy background that may mask indications","Loss of all indications","Demagnetisation of the part","Better detection of every discontinuity"],e:"Too strong a field builds up particles at edges and over the surface, hiding real indications."},
+{q:"If the particle concentration in a magnetic ink is too low, the likely result is:",a:["Weak or missed indications","Heavy background","Arc strikes","Increased residual magnetism"],e:"Too few particles cannot build visible indications, which reduces sensitivity."},
+{q:"A settlement (centrifuge tube) test on a magnetic ink checks:",a:["The particle concentration of the suspension","The field strength of the yoke","The light level at the surface","The viscosity of the contrast paint"],e:"Letting particles settle in a graduated tube shows whether the concentration is within the specified range."},
+{q:"BS EN ISO 23278 acceptance level 1 allows linear indications up to:",a:["l ≤ 1.5 mm","l ≤ 2 mm","l ≤ 3 mm","l ≤ 6 mm"],e:"ISO 23278 level 1: linear l ≤ 1.5 mm, non-linear d ≤ 2 mm (as in the MT instruction)."},
+{q:"BS EN ISO 23278 acceptance level 1 allows non-linear indications with a major axis up to:",a:["d ≤ 2 mm","d ≤ 4 mm","d ≤ 1.5 mm","d ≤ 6 mm"],e:"Level 1 permits non-linear indications with d ≤ 2 mm."},
+{q:"BS EN ISO 23278 acceptance level 2 allows linear indications up to:",a:["l ≤ 3 mm","l ≤ 1.5 mm","l ≤ 6 mm","l ≤ 8 mm"],e:"ISO 23278: level 1 l ≤ 1.5 mm, level 2 l ≤ 3 mm, level 3 l ≤ 6 mm."},
+{q:"An indication is classed as linear when its length is:",a:["Greater than three times its width","Equal to its width","Less than twice its width","Greater than 1 mm"],e:"Linear: length > 3 × width. Non-linear: length ≤ 3 × width."},
+{q:"In the MT instruction, the minimum pole spacing (d) for the yoke is:",a:["75 mm","25 mm","50 mm","300 mm"],e:"The instruction (per ISO 17638) uses a pole spacing of at least 75 mm, with 100–125 mm used on the sample."},
+{q:"Which standard covers magnetic particle testing of welds?",a:["BS EN ISO 17638","BS EN ISO 23277","BS EN ISO 3452-1","BS EN ISO 9712"],e:"ISO 17638 is MT of welds. ISO 23278 gives the acceptance levels; ISO 9934 parts cover general principles, media and equipment."},
+{q:"BS EN ISO 9934-2 covers:",a:["Detection media","General principles","Equipment","Acceptance levels for welds"],e:"ISO 9934-1 general principles, 9934-2 detection media, 9934-3 equipment."},
+{q:"BS EN ISO 9934-3 covers:",a:["Equipment","Detection media","Viewing conditions","Qualification of personnel"],e:"ISO 9934-3 specifies MT equipment such as yokes, current generators and UV sources."},
+{q:"Why is an AC yoke usually preferred for site testing of welds?",a:["It is portable, does not arc on the surface and is sensitive to surface cracks","It detects deeper discontinuities than any DC technique","It needs no field check","It can test austenitic welds"],e:"AC yokes are light, safe on finished surfaces (no current passes through the part) and sensitive to surface cracks."},
+{q:"MT can detect discontinuities:",a:["At the surface and just below it","Throughout the full thickness","Only in non-ferrous materials","Only if they are open to the surface"],e:"MT detects surface and near-surface discontinuities. Volumetric methods (UT, RT) are needed for internal ones."},
+{q:"Before testing, the instruction requires the residual field in the sample to be checked because:",a:["An existing field could distort the applied field and indications","It is needed to calculate the pole spacing","It removes the contrast paint","It measures the ink concentration"],e:"A strong existing field may interfere with the test field, so it is measured and the part demagnetised if needed."},
+{q:"On a weld, the black magnetic ink should be applied:",a:["During magnetisation, with flow stopped before the field is switched off","Before the contrast paint","After the field has been switched off","Only after demagnetisation"],e:"Apply ink while the field is on so particles gather at leakage fields; stopping flow first avoids washing indications away."}
+],
+
+pt: [
+{q:"Penetrant testing relies mainly on which physical principle?",a:["Capillary action","Magnetic flux leakage","Sound reflection","Differential absorption of radiation"],e:"Penetrant is drawn into surface openings by capillary action and drawn out again by the developer."},
+{q:"Penetrant testing can detect:",a:["Discontinuities open to the surface","Sub-surface discontinuities","Internal porosity","Laminations not open to the surface"],e:"PT only finds discontinuities that break the surface and are clean and open."},
+{q:"Penetrant testing is not suitable for:",a:["Porous materials","Austenitic stainless steel","Aluminium alloys","Non-magnetic welds"],e:"Porous materials absorb penetrant everywhere, giving a heavy background that hides indications."},
+{q:"In BS EN ISO 3452-1, penetrant Type I is:",a:["Fluorescent","Colour contrast","Dual purpose","Post-emulsifiable"],e:"Type I fluorescent, Type II colour contrast, Type III dual purpose (fluorescent and colour contrast)."},
+{q:"In BS EN ISO 3452-1, penetrant Type II is:",a:["Colour contrast","Fluorescent","Dual purpose","Water washable"],e:"Type II is colour contrast (usually red), inspected in white light."},
+{q:"In BS EN ISO 3452-1, excess penetrant removal method C is:",a:["Solvent removable","Water washable","Lipophilic post-emulsifiable","Hydrophilic post-emulsifiable"],e:"A water, B lipophilic emulsifier, C solvent, D hydrophilic emulsifier, E water and solvent."},
+{q:"In BS EN ISO 3452-1, method D removal uses:",a:["A hydrophilic emulsifier","A lipophilic emulsifier","Solvent only","Water only"],e:"Method D is post-emulsifiable using a hydrophilic (water-based) emulsifier. Method B uses a lipophilic one."},
+{q:"The PCN technique designation IICe means:",a:["Colour contrast penetrant, solvent removal, solvent-based (non-aqueous) developer","Fluorescent penetrant, water washable, dry developer","Colour contrast penetrant, lipophilic emulsifier, water-soluble developer","Dual-purpose penetrant, solvent removal, dry developer"],e:"II = colour contrast, C = solvent removable, e = solvent-based developer for Types II and III."},
+{q:"The PCN technique designation IAa means:",a:["Fluorescent penetrant, water washable, dry powder developer","Colour contrast penetrant, water washable, dry developer","Fluorescent penetrant, solvent removable, non-aqueous developer","Fluorescent penetrant, lipophilic emulsifier, dry developer"],e:"I = fluorescent, A = water washable, a = dry powder developer."},
+{q:"The PCN technique designation IBa means:",a:["Fluorescent penetrant, lipophilic post-emulsifiable, dry powder developer","Fluorescent penetrant, hydrophilic post-emulsifiable, dry developer","Colour contrast penetrant, lipophilic emulsifier, dry developer","Fluorescent penetrant, water washable, solvent developer"],e:"I = fluorescent, B = lipophilic post-emulsifier, a = dry developer."},
+{q:"In BS EN ISO 3452-1, developer form “a” is:",a:["Dry powder","Water soluble","Water suspendable","Solvent based"],e:"a dry, b water soluble, c water suspendable, d solvent based for Type I, e solvent based for Types II and III, f special application."},
+{q:"Solvent-based developer form “e” is intended for:",a:["Type II and Type III penetrants","Type I penetrants only","Dry powder applications","Special peelable films"],e:"Form d is solvent-based for Type I; form e is solvent-based for Types II and III."},
+{q:"For method C, remover class 2 is:",a:["Non-halogenated solvent","Halogenated solvent","Water","Lipophilic emulsifier"],e:"Solvent removers: class 1 halogenated, class 2 non-halogenated, class 3 special application."},
+{q:"The usual temperature range for standard penetrant testing in BS EN ISO 3452-1 is:",a:["10 °C to 50 °C","0 °C to 100 °C","20 °C to 30 °C only","−10 °C to 10 °C"],e:"Outside 10–50 °C, special penetrant systems and qualification are required."},
+{q:"BS EN ISO 3452-1 gives a typical penetration (dwell) time range of:",a:["5 min to 60 min","30 s to 2 min","2 h to 4 h","1 min only"],e:"Dwell time depends on material and discontinuity type, typically 5–60 min. The instruction uses 10 min."},
+{q:"BS EN ISO 3452-1 gives a typical development time of:",a:["10 min to 30 min","30 s to 1 min","1 h to 2 h","There is no limit"],e:"Development time is normally 10–30 min, with indications watched as they form."},
+{q:"For solvent removal, excess penetrant should be removed by:",a:["Wiping with a dry lint-free cloth, then a cloth slightly moistened with solvent","Spraying solvent directly onto the surface","Flooding the surface with water","Wire brushing"],e:"Never spray solvent directly on the surface: it can wash penetrant out of the discontinuities."},
+{q:"Spraying remover directly onto the test surface is not allowed because it:",a:["Can remove penetrant from discontinuities (over-removal)","Makes the developer too thick","Causes fluorescence to increase","Magnetises the surface"],e:"Direct solvent spray dissolves penetrant in shallow discontinuities, so indications may be lost."},
+{q:"A lipophilic emulsifier is:",a:["Oil based, applied without prerinse, with a critical emulsification time","Water based and applied after a prerinse","A type of developer","A solvent cleaner"],e:"Lipophilic emulsifiers diffuse into the penetrant layer; too long an emulsification time removes penetrant from flaws."},
+{q:"A hydrophilic emulsifier is:",a:["Water based (detergent type), normally used after a water prerinse","Oil based and applied directly to the penetrant","A dry powder developer","A colour contrast penetrant"],e:"Hydrophilic emulsifiers act like detergents. A prerinse first removes most surface penetrant."},
+{q:"Compared with water-washable penetrant, post-emulsifiable penetrant is better for:",a:["Shallow, wide discontinuities, because it resists over-washing","Rough castings","Very large parts with no rinse facilities","Porous materials"],e:"Penetrant in the discontinuity is not emulsified, so it stays put during rinsing."},
+{q:"A water-washable (method A) penetrant:",a:["Contains a built-in emulsifier","Needs a separate lipophilic emulsifier","Can only be removed with solvent","Is always colour contrast"],e:"The emulsifier is already in the penetrant, so excess is removed directly with water."},
+{q:"The main functions of the developer are to:",a:["Draw penetrant out of discontinuities and give a contrasting background","Clean the surface before testing","Make the penetrant penetrate faster","Remove excess penetrant"],e:"The developer acts like blotting paper and gives a white background for colour-contrast indications."},
+{q:"Non-aqueous developer should be applied as:",a:["A thin, even coat","A thick layer to hide surface marks","Several heavy coats","A paste brushed into the weld"],e:"Too thick a coat can mask fine indications; the surface should remain faintly visible through the developer."},
+{q:"After excess penetrant removal, the surface temperature during drying should not exceed:",a:["50 °C","100 °C","20 °C","150 °C"],e:"Overheating dries out penetrant in the discontinuities. Keep drying time to a minimum."},
+{q:"Minimum illuminance at the surface for colour-contrast PT inspection to ISO 3059:",a:["500 lx","20 lx","10 W/m²","50 lx"],e:"Colour-contrast inspection needs at least 500 lx at the test surface."},
+{q:"For fluorescent PT inspection, ISO 3059 requires:",a:["UV-A at least 10 W/m² and ambient light not more than 20 lx","At least 500 lx of white light","UV-C at least 1 W/m²","Total darkness with no UV source"],e:"Fluorescent indications need adequate UV-A and a darkened area."},
+{q:"Fluorescent penetrants, excited by UV-A, emit light that is:",a:["Yellow-green","Deep red","Blue-violet","Infrared"],e:"The eye is most sensitive to the yellow-green emission, which gives high contrast."},
+{q:"During fluorescent inspection the inspector should not wear:",a:["Photochromic lenses","Prescription clear glasses","Safety shoes","Nitrile gloves"],e:"Photochromic lenses darken under UV-A and reduce the ability to see indications."},
+{q:"Before fluorescent inspection, the inspector should:",a:["Allow the eyes to adapt to the darkened area","Look directly into the UV-A lamp to check it","Switch on white light at full brightness","Apply extra developer"],e:"Dark adaptation improves sensitivity to faint fluorescent indications."},
+{q:"BS EN ISO 3452-3 Type 1 reference blocks are used to:",a:["Determine the sensitivity level of penetrant products","Measure the light level","Check UV lamp warm-up time","Measure developer thickness"],e:"Type 1 blocks are nickel-chromium plated panels with cracks of known depth, used to classify sensitivity."},
+{q:"A BS EN ISO 3452-3 Type 2 reference block (or a similar TAM panel) is used for:",a:["Routine checking of the performance of the penetrant system","Classifying the sensitivity of new products","Calibrating the luxmeter","Checking the remover flash point"],e:"Type 2 blocks have star-shaped cracks and areas of different roughness to check the system’s performance and removability."},
+{q:"Testing at a low temperature (below 10 °C) mainly:",a:["Slows penetration because viscosity increases","Speeds up penetration","Improves fluorescence","Has no effect"],e:"Cold penetrant is more viscous and penetrates slowly; special qualification is needed outside 10–50 °C."},
+{q:"Testing at a high temperature (above 50 °C) mainly risks:",a:["Penetrant drying and loss of sensitivity","Penetrant becoming too viscous","Magnetising the part","Developer becoming fluorescent"],e:"Volatile parts evaporate and penetrant may dry on the surface or in the flaw."},
+{q:"If penetrant starts to dry on the surface during dwell time, the operator should:",a:["Reapply penetrant so the surface stays wet","Wipe it off and apply developer","Heat the part to speed up dwell","Ignore it"],e:"The penetrant must stay wet throughout dwell, as the instruction says."},
+{q:"The purpose of pre-cleaning is to:",a:["Remove contaminants that could block discontinuities or cause false indications","Open up discontinuities by grinding","Apply a base coat for the developer","Warm the part"],e:"Oil, grease, scale, paint and water can stop penetrant entering discontinuities."},
+{q:"Shot blasting or machining before PT can:",a:["Smear metal and close discontinuity openings, so etching may be needed","Improve PT sensitivity","Remove all false indications","Replace the need for pre-cleaning"],e:"Mechanical treatments can peen or smear over openings; light etching can reopen them."},
+{q:"After solvent pre-cleaning, the surface must be:",a:["Completely dry before penetrant is applied","Wet with solvent when penetrant is applied","Covered with developer","Heated above 50 °C"],e:"Solvent or water in a discontinuity blocks penetrant entry and dilutes it."},
+{q:"A good penetrant has:",a:["A low contact angle (good wetting)","A contact angle above 90°","Very high surface tension and poor wetting","No ability to wet metal"],e:"Good wetting (low contact angle) lets the penetrant spread and enter fine openings."},
+{q:"Viscosity of a penetrant mainly affects:",a:["The rate of penetration","Whether it can enter a discontinuity at all","Its colour","Its fluorescence"],e:"Viscosity affects how fast it penetrates; wetting ability determines whether it enters."},
+{q:"Penetrant materials with low sulfur and halogen content are specified for:",a:["Nickel alloys, austenitic stainless steels and titanium","Carbon steel only","Plastics","Cast iron"],e:"Sulfur and halogens can cause embrittlement or stress corrosion in these alloys."},
+{q:"A non-relevant PT indication is caused by:",a:["Part geometry or design, such as threads, keyways or press fits","A surface crack","Porosity open to the surface","Lint or dirt"],e:"Non-relevant indications are real but come from design features, not discontinuities."},
+{q:"A false PT indication is caused by:",a:["Poor technique, such as lint, fingerprints or inadequate removal","A lack-of-fusion opening","A crater crack","Surface porosity"],e:"False indications are not caused by discontinuities at all."},
+{q:"A crack usually gives a PT indication that is:",a:["A continuous or intermittent sharp line","A round dot","A broad uniform stain","Invisible under white light"],e:"Cracks are tight and linear, so they give line indications."},
+{q:"Surface porosity usually gives PT indications that are:",a:["Rounded, often in clusters","Long continuous lines","Only visible under UV","Always aligned along the weld toe"],e:"Pores are rounded openings, so their indications are non-linear."},
+{q:"An indication that keeps growing and bleeding widely during development usually means:",a:["A larger volume of penetrant in the discontinuity (often deeper)","A false indication from lint","That the developer is too thin","That the part is magnetised"],e:"Watching how indications grow helps characterise them, which is why inspection starts immediately after developing."},
+{q:"If an indication needs to be re-tested, the correct approach is to:",a:["Repeat the complete process from pre-cleaning","Spray more developer on top","Apply penetrant over the developer","Wipe the developer and look again"],e:"A valid re-test needs thorough cleaning to remove all materials, then the full sequence."},
+{q:"Penetrant, remover and developer from different manufacturers:",a:["Should not be mixed unless qualified together as a system","Can always be mixed freely","Must be mixed to increase sensitivity","Only need the same colour"],e:"Penetrant products are qualified as a family or system; mixing can affect sensitivity."},
+{q:"BS EN ISO 23277 acceptance level 1 allows linear indications up to:",a:["l ≤ 2 mm","l ≤ 4 mm","l ≤ 8 mm","l ≤ 1.5 mm"],e:"ISO 23277 level 1: linear l ≤ 2 mm, non-linear d ≤ 4 mm."},
+{q:"BS EN ISO 23277 acceptance level 1 allows non-linear indications with a major axis up to:",a:["d ≤ 4 mm","d ≤ 2 mm","d ≤ 6 mm","d ≤ 8 mm"],e:"Level 1 non-linear d ≤ 4 mm; level 2 d ≤ 6 mm; level 3 d ≤ 8 mm."},
+{q:"BS EN ISO 23277 acceptance level 3 allows linear indications up to:",a:["l ≤ 8 mm","l ≤ 4 mm","l ≤ 2 mm","l ≤ 6 mm"],e:"Linear limits are 2, 4 and 8 mm for levels 1, 2 and 3."},
+{q:"In BS EN ISO 23277, the suffix “X” on acceptance levels 2 or 3 means:",a:["All linear indications detected shall be evaluated to level 1","The weld must be retested","Non-linear indications are ignored","The test must use fluorescent penetrant"],e:"Note a of Table 1: with suffix X, linear indications are assessed to level 1, though small indications may have low detection probability."},
+{q:"Which standard gives the general principles of penetrant testing?",a:["BS EN ISO 3452-1","BS EN ISO 3452-3","BS EN ISO 23277","BS EN ISO 3059"],e:"3452-1 general principles, 3452-2 testing of penetrant materials, 3452-3 reference blocks, 3452-4 equipment."},
+{q:"BS EN ISO 3452-2 covers:",a:["Testing of penetrant materials","Reference test blocks","Equipment","Viewing conditions"],e:"Part 2 covers the testing and classification of penetrant products."},
+{q:"Which standard specifies viewing conditions for PT and MT?",a:["BS EN ISO 3059","BS EN ISO 12706","BS EN ISO 9712","BS EN ISO 3452-4"],e:"ISO 3059 covers white light and UV-A viewing conditions. ISO 12706 is PT vocabulary."},
+{q:"Post-cleaning after PT is required because residues may:",a:["Cause corrosion or interfere with later processes such as welding or painting","Make the part magnetic","Improve the coating adhesion","Hide discontinuities forever"],e:"Penetrant and developer residues should be removed, and the instruction also applies oil to protect carbon steel."},
+{q:"As-welded ripples on a weld cap may cause PT problems such as:",a:["Difficult removal and a background that can hide indications","Magnetic leakage fields","Over-penetration","Faster development"],e:"Rough or irregular surfaces trap penetrant and make background removal harder."},
+{q:"Aerosol penetrant products must be kept away from heat and flames because they:",a:["Are flammable and pressurised","Become fluorescent when heated","Lose their colour","Magnetise when warm"],e:"Use with ventilation, follow the safety data sheet and wear suitable PPE."},
+{q:"Colour-contrast and fluorescent penetrants compared: fluorescent penetrants are generally:",a:["More sensitive","Less sensitive","Only for ferrous materials","Unable to use dry developer"],e:"Fluorescent indications glow against a dark background, which gives higher sensitivity."},
+{q:"In the PT instruction, the first examination is made:",a:["Immediately after the developer is applied, with a final examination after the development time","Only after 60 minutes","Before the developer is applied","After post-cleaning"],e:"Early observation shows how indications form; the final assessment is made at the end of development time."}
+],
+
+pcn: [
+{q:"How many multiple-choice questions are in the PCN Level 2 general theory examination for MT or PT?",a:["40","20","30","60"],e:"PCN24/GEN/APP/MT and PT, clause 11.1.2: 40 multiple-choice questions."},
+{q:"Time allowed per question in the PCN general theory examination:",a:["2 minutes","1 minute","3 minutes","5 minutes"],e:"Clause 11.1.3: 2 minutes per question."},
+{q:"Minimum number of questions in the PCN Level 2 sector-specific theory examination for MT or PT:",a:["40","35","20","30"],e:"Clause 11.2.2/11.2.3: Level 1 minimum 35, Level 2 minimum 40."},
+{q:"Minimum number of questions in the PCN Level 1 sector-specific theory examination:",a:["35","40","30","20"],e:"Level 1 specific theory has a minimum of 35 questions."},
+{q:"Time allowed per question in the PCN sector-specific theory examination:",a:["3 minutes","2 minutes","1 minute","4 minutes"],e:"Specific theory: 3 minutes per question, as it is open book."},
+{q:"The pass mark for each PCN examination element (general, specific, practical, written instruction) is:",a:["70%","60%","80%","75%"],e:"Each element must be passed at 70% (practical: ≥70% for each specimen)."},
+{q:"The PCN sector-specific theory examination is:",a:["Open book, using reference material supplied by the AQB","Closed book","Oral only","Taken online at home"],e:"Clause 11.2.1: candidates use authorised and controlled reference documents issued by the examiner."},
+{q:"Time allowed for the practical examination control checks:",a:["30 minutes","10 minutes","1 hour","2 hours"],e:"Clause 11.4.2: 30 minutes for control checks (ISO 9712 Annex D, Table D.1, item 1)."},
+{q:"Recommended time allowed per practical specimen:",a:["1 hour","30 minutes","2 hours","4 hours"],e:"Clauses 11.5 and 12.4: 1 hour per specimen, which the AQB may extend for complex parts."},
+{q:"Time allowed for the Level 2 written NDT instruction element:",a:["Not less than 60 minutes and not more than 120 minutes","30 minutes","Exactly 3 hours","6 hours"],e:"Clause 12.6.2: 60–120 min, set by the AQB according to complexity."},
+{q:"For the Level 2 written instruction, the specimen is:",a:["One of the specimens tested in the practical, selected by the AQB","Chosen freely by the candidate","A specimen not seen in the practical","Always a casting"],e:"Clause 12.6.1."},
+{q:"For a single product sector practical examination, the minimum number of specimens is:",a:["Two","One","Three","Four"],e:"Clause 11.5.3: at least two specimens from that sector."},
+{q:"For a dual or multi-sector practical examination, the minimum is:",a:["One specimen from each product sector","Two specimens in total","Three specimens per sector","One specimen only"],e:"Clause 11.5.4."},
+{q:"In the practical, what does a Level 2 candidate do in addition to a Level 1 candidate?",a:["Select the technique, set operating conditions and interpret results","Only follow a written instruction","Approve the NDT procedure","Calibrate equipment for the AQB"],e:"Clauses 12.2 and 12.3: Level 2 SELECTS the technique and INTERPRETS results."},
+{q:"A Level 1 candidate in the practical examination:",a:["Follows written NDT instructions provided by the examiner","Writes an NDT procedure","Selects the acceptance standard","Approves results for the client"],e:"Clause 11.5.1."},
+{q:"How many times may a candidate retake a failed examination element?",a:["No more than twice","Once only","Three times","Unlimited within one year"],e:"Clause 16.1."},
+{q:"A PCN re-examination normally takes place:",a:["No sooner than 30 days and no later than one year after the original examination","Within 7 days","Any time within five years","Only after a full new training course"],e:"Clause 16.3."},
+{q:"A re-examination may be taken seven days after the original examination when:",a:["Supplementary training addressing the weaknesses has been delivered","The candidate pays an extra fee","The candidate holds another certificate","The candidate scored above 60%"],e:"Clause 16.3: the training body keeps records of that supplementary training."},
+{q:"A candidate who fails both allowable re-examinations must:",a:["Complete further training acceptable to BINDT and retake all elements","Wait five years","Retake only the failed element a third time","Transfer to Level 1 automatically"],e:"Clause 16.4."},
+{q:"In a Level 1 or 2 MT/PT practical re-examination, the candidate:",a:["Reattempts the full practical element","Only retests the failed specimen","Only redoes the control checks","Only rewrites the report"],e:"Clause 16.2."},
+{q:"Who issues the “authority to operate” to a PCN-certified employee?",a:["The employer","BINDT","The AQB","The examiner"],e:"Clause 3.1: certification proves competence; the employer authorises work."},
+{q:"The BINDT Code of Ethics that candidates must sign is:",a:["PCN24/CP27","PCN24/CP16","PCN24/PSL57A","PCN24/CP09"],e:"Scope (d)."},
+{q:"Renewal of a Level 1 or 2 certificate by claimed points uses form:",a:["PCN24/CP16","PCN24/CP27","PCN24/PSL57A","PCN24/Z1"],e:"Clause 17.4.1."},
+{q:"Renewal or recertification by examination is applied for using:",a:["PCN24/PSL57A, sent directly to the AQB","PCN24/CP16, sent to the employer","PCN24/CP27, sent to BINDT","No form; only a phone call"],e:"Clause 17.5.1."},
+{q:"For renewal by points, near-vision acuity evidence must be from within the preceding:",a:["12 months","60 months","6 months","24 months"],e:"Clause 17.4.1."},
+{q:"For renewal by points, colour vision evidence must be from within the preceding:",a:["60 months","12 months","6 months","36 months"],e:"Clause 17.4.1."},
+{q:"An issue 02 PCN certificate is issued:",a:["After recertification of an issue 01 certificate by claimed points","After the initial examination","After a failed renewal","Only to Level 3 holders"],e:"Clause 17.1."},
+{q:"Revalidation of an issue 01 certificate is called:",a:["Renewal","Recertification","Re-examination","Supplementary certification"],e:"Clause 17.2: issue 01 → renewal; issue 02 → recertification."},
+{q:"A Level 2 renewal or recertification by examination consists of:",a:["The practical element and the written instruction element","Only the general theory paper","Only the specific theory paper","An interview"],e:"Clauses 17.3 and 17.5.3."},
+{q:"A Level 3 holder renewing Level 2 practical certification in support of the Level 3 certificate:",a:["Need not complete a written instruction","Must write a full procedure","Must retake the general theory paper","Is exempt from the practical"],e:"Clause 17.5, Note 1."},
+{q:"After final failure in a renewal or recertification examination, BINDT will:",a:["Cancel the certificate and the holder must reapply as an initial candidate","Extend the certificate for one year","Downgrade it to Level 1 automatically","Allow unlimited retests"],e:"Clauses 17.5.7 and 17.5.8."},
+{q:"Which is a PT technique available for PCN certification?",a:["IICe (colour contrast, solvent removable)","IIDb","IIIAc","IEf"],e:"Clause 5: IAa, IBa and IICe."},
+{q:"How many PT techniques are listed for PCN certification?",a:["Three: IAa, IBa and IICe","One: IICe only","Two: fluorescent and colour contrast","Five: methods A to E"],e:"Clause 5.1–5.3."},
+{q:"The product sectors available for PCN MT and PT certification are:",a:["Castings, forgings and wrought products, and welds","Tubes, aerospace and rail","Welds only","Castings and composites"],e:"Clause 7."},
+{q:"The PCN MT welds sector covers:",a:["All types of weld in ferrous materials","Ferrous and non-ferrous welds","Only fillet welds","Only pipe welds"],e:"MT clause 7.3: ferrous only. PT welds covers ferrous and non-ferrous."},
+{q:"PCN MT certification is available for which equipment combinations?",a:["Fixed installations only, portable only, or both combined","Portable yokes only","Fixed bench units only","Permanent magnets only"],e:"Clause 4.4."},
+{q:"The industrial sectors for PCN MT and PT certification are:",a:["Manufacturing, and pre- and in-service testing (which includes manufacturing)","Aerospace and railway","Oil and gas only","Nuclear only"],e:"Clause 6."},
+{q:"A “multi-sector (general)” examination at Levels 1 and 2 covers:",a:["Welds, castings and forgings/wrought products","Any two sectors","One sector only","Welds and tubes"],e:"Clause 8.1."},
+{q:"In a multi-sector specific theory examination, the questions are:",a:["Spread evenly between the sectors","Mostly on welds","Chosen by the candidate","Only on castings"],e:"Clause 11.2.4 (MT) / 11.2.5 (PT)."},
+{q:"For PT, single product sector specific theory examinations are:",a:["Not available: the specific theory covers the full syllabus","Available for each sector","Only available at Level 1","Replaced by an oral exam"],e:"PT clause 11.2.2: this allows sectors to be added later by practical only."},
+{q:"Before training, a new PCN entrant must complete:",a:["The BINDT-approved online self-study module on materials and process technology","A Level 3 basic examination","Two years of industrial experience","A UT course"],e:"Scope (a)."},
+{q:"For initial examinations, completion of an approved BINDT training course is:",a:["Mandatory","Optional","Only needed for Level 3","Only needed for renewals"],e:"Clause 9.4. Training must cover the full Z1 syllabus (clause 9.5)."},
+{q:"A certified Level 2 adding a new product sector must:",a:["Pass the practical for the new sector and draft an instruction for one specimen","Retake all theory papers","Only pay a fee","Pass the Level 3 basic examination"],e:"Clauses 15.1 and 15.2."},
+{q:"The PCN Level 3 basic examination Part B consists of:",a:["10 questions on PCN24/GEN","30 questions on materials","15 questions per method","20 open-book questions"],e:"Clause 13.5.1."},
+{q:"PCN Level 3 basic Part C requires general knowledge of at least:",a:["Four NDT methods, including one volumetric (UT or RT)","Two NDT methods","Only the main method","Six methods"],e:"Clause 13.6: 15 questions per method."},
+{q:"The recommended time for the Level 3 written procedure (Part F) is:",a:["6 hours","2 hours","60 minutes","1 day"],e:"Clause 14.4.2."},
+{q:"How many Part D questions are in the PCN Level 3 main method examination?",a:["30","20","40","10"],e:"Clause 14.2.1."},
+{q:"If a Level 3 candidate fails the first recertification examination, they may:",a:["Take one retest within 12 months of applying","Take unlimited retests","Take two retests within five years","Not retest at all"],e:"Clause 17.6.5."},
+{q:"When claiming extra examination time for medical reasons, the candidate must:",a:["Show the AQB a declaration from a qualified medical professional","Send their full medical records to BINDT","Ask the employer to sign a form","Simply tell the examiner on the day"],e:"Clause 10.3.2: the AQB records the extension but should not keep medical records."},
+{q:"Which standard is the international basis for qualification and certification of NDT personnel?",a:["BS EN ISO 9712","BS EN ISO 17638","BS EN ISO 3452-1","BS EN ISO 23277"],e:"PCN24/GEN is drafted to meet BS EN ISO 9712."},
+{q:"Under ISO 9712, a Level 1 individual is not responsible for:",a:["The choice of test technique or the assessment of results","Setting up equipment","Performing tests to written instructions","Recording results"],e:"Level 1 works under supervision and to written instructions."},
+{q:"Which task is within the competence of a Level 2 individual under ISO 9712?",a:["Translating codes and standards into written NDT instructions","Establishing and validating NDT procedures as Level 3","Certifying other personnel","Approving training syllabuses for BINDT"],e:"Level 2 can prepare written NDT instructions, set up and verify equipment, and interpret and evaluate results."},
+{q:"The maximum period of validity of a certificate under ISO 9712 is:",a:["5 years","2 years","10 years","Lifetime"],e:"Certificates are valid for up to 5 years, then renewed or recertified."},
+{q:"The ISO 9712 near-vision requirement is the ability to read:",a:["Jaeger number 1 or Times Roman N 4.5 (or equivalent) at not less than 30 cm","A car number plate at 20 m","Any newspaper at arm’s length","Jaeger number 10 at 1 m"],e:"Tested at least annually, with or without correction, in one or both eyes."},
+{q:"Under ISO 9712, “significant interruption” of activity means:",a:["Absence for a continuous period over 1 year, or periods totalling more than 2 years","Any absence over 1 month","Changing employer","Missing one vision test"],e:"Significant interruption makes the certificate invalid until the holder is recertified."},
+{q:"In PCN documents, “AQB” stands for:",a:["Authorised Qualifying Body","Accredited Quality Board","Approved Questions Bank","Assessment and Qualification Branch"],e:"The AQB conducts examinations on behalf of BINDT."},
+{q:"The certification body operating the PCN scheme is:",a:["BINDT (The British Institute of Non-Destructive Testing)","ASNT","The employer","ISO"],e:"BINDT is accredited to operate PCN certification."}
+]
+};
+
+/* ===================== UTILITIES ===================== */
+function rnd(n){ if(window.crypto&&crypto.getRandomValues){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;} return Math.floor(Math.random()*n); }
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){const j=rnd(i+1);[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+const LET = ["A","B","C","D","E"];
+const NQ = 40, SEC_PER_Q = 120, PASS = 70;
+const TITLES = {mt:"Magnetic particle testing, general and specific theory", pt:"Penetrant testing, general and specific theory", pcn:"PCN scheme and BS EN ISO 9712"};
+
+/* ===================== QUIZ ===================== */
+const state = {};
+function newTest(key){
+  const pool = shuffle(BANK[key].slice()).slice(0, Math.min(NQ, BANK[key].length));
+  state[key] = {
+    items: pool.map(it => { const opts = shuffle(it.a.map((t,i)=>({t, ok:i===0}))); return {q:it.q, opts, c:opts.findIndex(o=>o.ok), e:it.e}; }),
+    ans: Array(pool.length).fill(null), cur:0, start:Date.now(), done:false, endAt:null, review:false
+  };
+  render(key);
+}
+function counts(s){ let r=0,w=0; s.ans.forEach((a,i)=>{ if(a===null) return; if(a===s.items[i].c) r++; else w++; }); return {r,w,n:s.items.length}; }
+function fmt(sec){ const neg=sec<0; sec=Math.abs(sec); const m=Math.floor(sec/60), s=sec%60; return (neg?"−":"")+m+":"+String(s).padStart(2,"0"); }
+
+function render(key){
+  const s = state[key], p = document.getElementById("panel-"+key), c = counts(s), n = c.n;
+  if(s.done && !s.review){ p.innerHTML = renderResults(key); return; }
+  const it = s.items[s.cur], a = s.ans[s.cur];
+  let opts = it.opts.map((o,i)=>{
+    let cls = "opt";
+    if(a!==null){ if(i===it.c) cls+=" right"; else if(i===a) cls+=" wrong"; else cls+=" dim"; }
+    return `<button class="${cls}" data-opt="${i}" ${a!==null?"disabled":""}><span class="lt">${LET[i]}</span><span>${esc(o.t)}</span></button>`;
+  }).join("");
+  let fb = "";
+  if(a!==null){
+    fb = a===it.c
+      ? `<div class="fb ok" role="status"><strong>Correct.</strong><span class="why">${esc(it.e)}</span></div>`
+      : `<div class="fb no" role="status"><strong>Not quite. The right answer is ${LET[it.c]}: ${esc(it.opts[it.c].t)}</strong><span class="why">${esc(it.e)}</span></div>`;
+  }
+  const grid = s.items.map((q,i)=>{ let cl=""; if(s.ans[i]!==null) cl = s.ans[i]===q.c?"r":"w"; if(i===s.cur) cl+=" cur"; return `<button class="${cl}" data-go="${i}" aria-label="Question ${i+1}">${i+1}</button>`; }).join("");
+  const answered = c.r + c.w;
+  p.innerHTML = `
+    <div class="qbar">
+      <div class="ttl">${TITLES[key]}</div>
+      <span class="stat">Correct <b>${c.r}</b></span>
+      <span class="stat">Wrong <b>${c.w}</b></span>
+      <span class="stat">Answered <b>${answered}/${n}</b></span>
+      <span class="timer" data-timer title="Time left (2 min per question)">${fmt(n*SEC_PER_Q)}</span>
+      <button class="btn" data-act="new">New random test</button>
+    </div>
+    <div class="qwrap">
+      <div>
+        <div class="qcard">
+          <div class="qnum">${s.cur+1}<small>of ${n}</small></div>
+          <div class="qtext">${esc(it.q)}</div>
+          <div class="opts">${opts}</div>
+          ${fb}
+        </div>
+        <div class="qnav">
+          <button class="btn" data-act="prev" ${s.cur===0?"disabled":""}>Previous</button>
+          <button class="btn" data-act="next" ${s.cur===n-1?"disabled":""}>Next</button>
+          <span class="grow"></span>
+          ${s.review ? `<button class="btn primary" data-act="results">Back to results</button>` : `<button class="btn primary" data-act="finish">Finish and see score</button>`}
+        </div>
+      </div>
+      <aside class="side">
+        <h3>Questions</h3>
+        <div class="grid">${grid}</div>
+        <div class="legend"><span><i style="background:var(--ok)"></i>Right</span><span><i style="background:var(--bad)"></i>Wrong</span><span><i style="background:var(--bg);border:1px solid var(--line)"></i>Not answered</span></div>
+        <div class="meter" aria-hidden="true"><span style="width:${answered/n*100}%"></span></div>
+        <p class="hint">Keyboard: press A–D or 1–4 to answer, and the arrow keys to move between questions.</p>
+      </aside>
+    </div>`;
+  tick();
+}
+
+function renderResults(key){
+  const s = state[key], c = counts(s), pct = Math.round(c.r / c.n * 100), pass = pct >= PASS;
+  const unanswered = s.ans.filter(a=>a===null).length;
+  const used = Math.round(((s.endAt||Date.now()) - s.start)/1000);
+  const wrong = s.items.map((it,i)=>({it,i})).filter(o=>s.ans[o.i]!==o.it.c);
+  const list = wrong.length ? `<h3 style="margin:22px 0 0">Questions to review (${wrong.length})</h3><ol>${wrong.map(({it,i})=>`
+      <li value="${i+1}"><b>${esc(it.q)}</b><br>
+      ${s.ans[i]===null ? `<span class="ya">Not answered.</span>` : `<span class="ya">Your answer: ${esc(it.opts[s.ans[i]].t)}</span>`}<br>
+      <span class="ca">Right answer: ${esc(it.opts[it.c].t)}</span><br><span style="color:var(--muted)">${esc(it.e)}</span></li>`).join("")}</ol>` : `<p style="margin-top:16px">Every answer was right.</p>`;
+  return `
+    <div class="qbar"><div class="ttl">${TITLES[key]}</div><button class="btn primary" data-act="new">New random test</button></div>
+    <div class="results">
+      <div class="big">${pct}%</div>
+      <div class="verdict ${pass?"pass":"fail"}">${pass?"Pass. You reached the 70% pass mark.":"Below the 70% pass mark."}</div>
+      <p style="margin:8px 0 0;color:var(--muted)">${c.r} right, ${c.w} wrong${unanswered?`, ${unanswered} not answered`:""}, out of ${c.n}. Time used ${fmt(used)} of ${fmt(c.n*SEC_PER_Q)} allowed.</p>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn" data-act="review">Review all questions</button></div>
+      ${list}
+    </div>`;
+}
+
+function answer(key, i){
+  const s = state[key]; if(s.done && !s.review) return;
+  if(s.ans[s.cur]!==null) return;
+  s.ans[s.cur] = i; render(key);
+}
+function go(key, i){ const s=state[key]; if(i<0||i>=s.items.length) return; s.cur=i; render(key); }
+
+["mt","pt","pcn"].forEach(key=>{
+  const p = document.getElementById("panel-"+key);
+  p.addEventListener("click", e=>{
+    const s = state[key];
+    const o = e.target.closest("[data-opt]"); if(o){ answer(key, +o.dataset.opt); return; }
+    const g = e.target.closest("[data-go]"); if(g){ go(key, +g.dataset.go); return; }
+    const b = e.target.closest("[data-act]"); if(!b) return;
+    const act = b.dataset.act;
+    if(act==="new"){ const unfinished = !s.done && s.ans.some(a=>a!==null); if(unfinished && !confirm("Start a new random test? Your current answers will be cleared.")) return; newTest(key); }
+    if(act==="prev") go(key, s.cur-1);
+    if(act==="next") go(key, s.cur+1);
+    if(act==="finish"){ const left = s.ans.filter(a=>a===null).length; if(left && !confirm(`${left} question${left>1?"s are":" is"} not answered. Finish anyway?`)) return; s.done=true; s.endAt=Date.now(); s.review=false; render(key); window.scrollTo({top:0}); }
+    if(act==="review"){ s.review=true; s.cur=0; render(key); }
+    if(act==="results"){ s.review=false; render(key); window.scrollTo({top:0}); }
+  });
+  newTest(key);
+});
+
+function activeTab(){ const b=document.querySelector('nav.tabs button[aria-selected="true"]'); return b?b.dataset.tab:"mt"; }
+function tick(){
+  const key = activeTab(); const s = state[key]; if(!s) return;
+  const el = document.querySelector("#panel-"+key+" [data-timer]"); if(!el) return;
+  const now = s.done ? (s.endAt||Date.now()) : Date.now();
+  const left = s.items.length*SEC_PER_Q - Math.floor((now - s.start)/1000);
+  el.textContent = fmt(left); el.classList.toggle("late", left<0);
+  el.title = left<0 ? "Time allowance exceeded" : "Time left (2 min per question)";
+}
+setInterval(tick, 1000);
+
+document.addEventListener("keydown", e=>{
+  if(document.body.classList.contains("locked")) return;
+  const key = activeTab(); if(!state[key]) return;
+  if(e.target.matches("input,textarea,select")) return;
+  const s = state[key]; if(s.done && !s.review) return;
+  const k = e.key.toLowerCase();
+  const idx = "abcd".indexOf(k) >= 0 ? "abcd".indexOf(k) : "1234".indexOf(k);
+  if(idx >= 0 && idx < s.items[s.cur].opts.length){ answer(key, idx); e.preventDefault(); }
+  else if(e.key==="ArrowRight"){ go(key, s.cur+1); e.preventDefault(); }
+  else if(e.key==="ArrowLeft"){ go(key, s.cur-1); e.preventDefault(); }
+});
+
+/* ===================== TABS ===================== */
+document.querySelectorAll("nav.tabs button").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-selected", x===b?"true":"false"));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active", p.id==="panel-"+b.dataset.tab));
+    const sec = document.getElementById("panel-"+b.dataset.tab);
+    document.documentElement.style.setProperty("--accent", getComputedStyle(sec).getPropertyValue("--accent"));
+    if(["ptf","mtf"].includes(b.dataset.tab)) sec.querySelectorAll("textarea.f").forEach(autoSize);
+    tick();
+  });
+});
+
+/* ===================== INSTRUCTION FORMS ===================== */
+const MODEL = {
+/* ---- PT ---- */
+"pt.sample":"XXXX","pt.sector":"Welds",
+"pt.object":"Butt welded plate","pt.volume":"100% weld + 10 mm either side (HAZ)","pt.material":"Carbon steel","pt.dims":"150 mm × 150 mm × 6 mm",
+"pt.funccheck":"Ni-Cr reference panel (BS EN ISO 3452-3)","pt.penetrant":"MR 62 (colour contrast, aerosol)","pt.cleaner":"MR 85 (solvent remover)","pt.developer":"MR 70 I (non-aqueous, aerosol)",
+"pt.luxmeter":"Luxtron light meter","pt.uv":"NA","pt.caliper":"RA1201","pt.magnifier":"× 4","pt.brush":"Paint brush","pt.cloth":"Lint-free cloth",
+"pt.sens":"Reference block 1 (BS EN ISO 3452-3)","pt.precleanm":"Solvent cleaning","pt.penapp":"Aerosol spray","pt.dwell":"10 minutes",
+"pt.intclean":"Dry lint-free cloth wipe, then cloth moistened with solvent remover, then dry wipe","pt.drytime":"3 minutes (natural evaporation)","pt.devapp":"Aerosol spray, thin even coat",
+"pt.insptime":"1st examination: immediately (about 1 min) after developing\n2nd (final) examination: after 10 minutes",
+"pt.coating":"Coating free (0 µm)",
+"pt.rough":"NA (as welded)","pt.temp":"25 °C (permitted range 10 °C to 50 °C)","pt.illum":"Daylight or white light, ≥ 500 lx at the surface","pt.irr":"NA (colour contrast technique)",
+"pt.method":"BS EN ISO 3452-1, -2, -3","pt.accept":"BS EN ISO 23277, acceptance level 1",
+"pt.sketchnote":"Single-V butt welded plate 150 × 150 × 6 mm. Test the weld cap and 10 mm of parent metal (HAZ) on each side. See sketch on page 3.",
+"pt.personnel":"EN ISO 9712 Level 2 in PT to write the instruction and interpret results; testing by at least Level 1 PT.",
+"pt.postreq":"Penetrant and developer residue shall be removed after testing, and the surface protected against rust.",
+"pt.name1":"","pt.sign1":"","pt.date1":"",
+"pt.sample2":"XXXX",
+"pt.scope":"Detection and subsequent classification of all surface-breaking discontinuities. Inspection coverage shall be 100% of the weld and the HAZ area for specimen No. XXXX.",
+"pt.writtenby":"","pt.approvedby":"",
+"pt.refs":"ISO 3059 – Penetrant testing and magnetic particle testing – Viewing conditions\nISO 3452-1 – Penetrant testing – Part 1: General principles\nISO 3452-2 – Penetrant testing – Part 2: Testing of penetrant materials\nISO 3452-3 – Penetrant testing – Part 3: Reference test blocks\nISO 3452-4 – Penetrant testing – Part 4: Equipment\nISO 12706 – Non-destructive testing – Penetrant testing – Vocabulary\nISO 23277 – Penetrant testing of welds – Acceptance levels",
+"pt.persreq":"All personnel working to this instruction shall be qualified, as a minimum, to ISO 9712 Level 1 in PT, meeting the requirements of ISO 9712.",
+"pt.name2":"","pt.sign2":"",
+"pt.len":"150 mm","pt.wid":"150 mm","pt.thk":"6 mm","pt.area":"100% weld and heat affected zone (10 mm each side)",
+"pt.equiplist":"a) Safety glasses\nb) Gloves\nc) Mask\nd) Safety shoes\ne) Solvent-removable colour contrast penetrant (aerosol – MR 62)\nf) Non-aqueous developer (aerosol – MR 70 I)\ng) Remover (aerosol – MR 85)\nh) Light meter\ni) Aluminium comparator block\nj) TAM panel",
+"pt.precl":"The surface shall be free from rust, weld spatter, oil and any foreign material that may interfere with the inspection. Wipe the area clean with lint-free cloth and remover just before the test.",
+"pt.surftemp":"Between 10 °C and 50 °C (shall not exceed 50 °C)","pt.surfcond":"Smooth / as welded",
+"pt.postcl":"After inspection, clean the specimen to remove all traces of testing materials and apply oil to protect the surface from rust.",
+"pt.sa":"Clean the surface with lint-free cloth moistened with solvent cleaner and allow it to dry.",
+"pt.sb":"Visually inspect the component.",
+"pt.sc":"Apply penetrant evenly over the examination area and keep a dwell time of 10 minutes. Do not allow the penetrant to dry during dwell.",
+"pt.sd":"Remove excess penetrant: wipe with dry lint-free cloth, then with cloth dampened (not wet) with solvent. Never spray solvent directly on the surface. Check that no background remains without over-removing.",
+"pt.se":"Dry in air so that the component temperature does not exceed 50 °C; keep drying to a minimum and not more than 10 min.",
+"pt.sf":"Shake the developer can and spray a thin, even coat so that the surface is still just visible through the developer. Development time 10 min.",
+"pt.sg":"Observe immediately after developing and continuously during development. Final inspection under daylight or artificial light of at least 500 lx; record results in the report format.",
+"pt.sh":"Post-clean the surface as in step a, and protect it from rust.",
+"pt.snote":"Examine the test surface continuously during the development time to monitor changes in the indications.",
+"pt.fc1":"Pre-clean","pt.fc2":"Apply penetrant","pt.fc3":"Excess penetrant removal","pt.fc4":"Dry","pt.fc5":"Apply developer","pt.fc6":"Inspect","pt.fc7":"Post-clean","pt.fc8":"Protect",
+"pt.posttest":"Report all indications on a standard report sheet showing clearly the size, position, orientation and nature of each discontinuity.",
+"pt.rc1":"All discontinuities shall be recorded on a sketch or photograph.",
+"pt.rc2":"Linear indication: length greater than 3 times the width.",
+"pt.rc3":"Non-linear indication: length less than or equal to 3 times the width.",
+"pt.rc4":"Relevant indication: caused by a true discontinuity, e.g. crack, porosity.",
+"pt.rc5":"Non-relevant indication: caused by design or geometry, e.g. press fits, gear intersections, threads.",
+"pt.rc6":"False indication: caused by poor workmanship, e.g. dust, dirt, lint, poor removal.",
+"pt.acclevel":"Acceptance level 1: linear l ≤ 2 mm, non-linear d ≤ 4 mm",
+"pt.reportres":"All rejectable discontinuities shall be reported and remedial action taken accordingly.",
+"pt.reportlist":"a) Information on the part tested:\n   1) designation; 2) dimensions; 3) material; 4) surface condition; 5) production stage\nb) Purpose of testing\nc) Designation of the penetrant system used\nd) Test procedure\ne) Deviations (if any) from the test procedure\nf) Viewing conditions\ng) Test temperatures\nh) Test results (description of discontinuities detected)\ni) Test location, date of testing, name of the operator\nj) Name, qualification status and signature of the test supervisor",
+
+/* ---- MT ---- */
+"mt.sample":"XXXX","mt.sector":"Welds",
+"mt.object":"Butt welded plate","mt.area":"100% weld body + 10 mm either side (HAZ)","mt.purpose":"To detect all surface and near-surface discontinuities",
+"mt.material":"Carbon steel","mt.magchar":"Ferromagnetic material","mt.dims":"150 mm × 150 mm × 6 mm",
+"mt.flaw":"AC yoke (Magnaflux), S/N 201091","mt.magnetometer":"Model HGS-10, S/N H90134","mt.susp":"Nabakem SM-15 black magnetic ink, batch ADHFFA",
+"mt.lux":"Model LM-100F, S/N 0312","mt.uv":"NA","mt.ruler":"Steel rule 0–30 cm","mt.magn":"× 5","mt.lamp":"NA","mt.check":"Pie gauge / Burmah-Castrol strips",
+"mt.tp1":"Magnetic flow (AC yoke)","mt.tp2":"Longitudinal (pole to pole)","mt.tp3":"AC, continuous, wet","mt.tp4":"2 to 6 kA/m tangential (approx. 4)","mt.tp5":"NA","mt.tp6":"100–125 mm (≥ 75 mm)","mt.tp7":"NA","mt.tp8":"Residual field < 2 gauss after demagnetisation",
+"mt.access":"100%","mt.surf":"Smooth / as welded","mt.temp":"30 °C","mt.uvirr":"NA","mt.illum":"≥ 500 lx",
+"mt.method":"BS EN ISO 17638; BS EN ISO 9934-1, -2, -3","mt.accept":"BS EN ISO 23278, acceptance level 1",
+"mt.sketchnote":"Single-V butt welded plate 150 × 150 × 6 mm. Test the weld and 10 mm of parent metal (HAZ) each side, with the field in two directions. See sketch on page 3.",
+"mt.personnel":"EN ISO 9712 MT Level 2",
+"mt.postreq":"Residue of the white contrast paint and black ink shall be thoroughly removed from the surface, and the sample demagnetised.",
+"mt.name1":"","mt.sign1":"","mt.date1":"",
+"mt.scope":"Detection and subsequent classification of all surface and near-surface discontinuities of welded plate specimen No. XXXX.",
+"mt.writtenby":"","mt.approvedby":"",
+"mt.refs":"a. BS EN ISO 9934-1 – Magnetic particle testing – General principles\nb. BS EN ISO 9934-2 – Magnetic particle testing – Detection media\nc. BS EN ISO 9934-3 – Magnetic particle testing – Equipment\nd. BS EN ISO 23278 – Magnetic particle testing of welds – Acceptance levels\ne. BS EN ISO 17638 – Magnetic particle testing of welds\nf. BS EN ISO 3059 – Penetrant and magnetic particle testing – Viewing conditions",
+"mt.qual":"Magnetic particle testing shall be performed by qualified and capable personnel, certified in accordance with ISO 9712.",
+"mt.equiplist":"AC electromagnetic yoke\nPie gauge / Burmah-Castrol strips\nLifting test weight\nGauss meter (Hall-effect)\nLight meter",
+"mt.media":"Black magnetic particle suspension (MR 76S)\nWhite contrast paint (MR 72)\nRemover (MR 85)",
+"mt.compid":"Specimen No. XXXX","mt.weldtype":"Single-V butt joint","mt.dim2":"150 × 150 × 6 mm","mt.area2":"100% weld + HAZ (10 mm each side)","mt.overlap":"Overlap between yoke positions of half the pole spacing (b = d/2)",
+"mt.sketchtxt":"Pole spacing d; effective test area between the poles (1); each position overlaps the previous one; two field directions approximately perpendicular.",
+"mt.tca":"All scanning surfaces shall be free from loose scale and weld spatter and shall be of uniform contour.",
+"mt.tcb":"Before each inspection, check the equipment calibration due date.",
+"mt.tcc":"Check field strength and sensitivity (lifting test, flux indicator) before the inspection.",
+"mt.tcd":"Check for any residual field in the sample.",
+"mt.tce":"Carry out a visual inspection to find any visible discontinuity.",
+"mt.s1":"Clean the weld area and 10 mm of adjacent base metal on both sides using solvent cleaner.",
+"mt.s2":"Carry out visual inspection of the weld and note any visible defects.",
+"mt.s3":"Check for residual magnetism with the gaussmeter; demagnetise with the AC yoke if necessary.",
+"mt.s4":"Apply white contrast paint in a thin, uniform coat and allow it to dry.",
+"mt.s5":"Set pole spacing d (≥ 75 mm per BS EN ISO 17638) and overlap b = d/2. Example: d = 100 mm, b = 50 mm.",
+"mt.s6":"Magnetise with the AC yoke and confirm field direction with a Burmah-Castrol strip. Inspect each area with at least two field directions approximately perpendicular (across and along the weld).",
+"mt.s7":"Spray black magnetic ink over the area while the field is applied, stop the ink before switching off, and examine the test area under ≥ 500 lx.",
+"mt.s8":"Record the examination results.",
+"mt.s9":"After completing the examination, demagnetise the specimen.",
+"mt.acclvl":"1","mt.acclin":"l ≤ 1.5 mm","mt.accnon":"d ≤ 2 mm",
+"mt.deflin":"Indication with a length greater than three times its width.",
+"mt.defnon":"Indication with a length less than or equal to three times its width.",
+"mt.rejlin":"Any linear indication longer than 1.5 mm shall be rejected.",
+"mt.rejnon":"Any non-linear indication with major axis greater than 2 mm shall be rejected.",
+"mt.relev":"Produced by discontinuities such as cracks.",
+"mt.nonrel":"Produced by leakage fields not related to discontinuities: corners, changes of section, changes of permeability (HAZ, dissimilar metals), holes near the surface, magnetic writing, excessive current.",
+"mt.false":"Produced without flux leakage, e.g. insufficient cleaning, lint, dust, dirt.",
+"mt.rejrep":"All rejectable discontinuities shall be reported.",
+"mt.removal":"Where the product specification permits, local grinding may be used to reduce or remove imperfections causing unacceptable indications. All such areas shall be re-tested and evaluated with the same magnetic system and technique.",
+"mt.note":"The entire surface under test shall be viewed before proceeding to the next stage of the testing procedure.",
+"mt.reportlist":"a) name of the company carrying out the test\nb) object tested\nc) date of testing\nd) parent and weld materials\ne) any post-weld heat treatment\nf) type of joint\ng) material thickness\nh) welding process(es)\ni) temperature of the test object and detection media\nj) identity of the test procedure and parameters used: type of magnetisation, type of current, detection media, viewing conditions\nk) details and results of the overall performance test, where applicable\nl) acceptance levels\nm) description and location of all recordable indications\nn) test results with reference to acceptance levels\no) names, relevant qualification and signatures of the personnel who carried out the test",
+"mt.name2":"","mt.sign2":"","mt.date2":""
+};
+
+const STORE_KEY = "ndt-l2-instruction-forms-v1";
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch(e){ saved = {}; }
+function persist(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(saved)); }catch(e){} }
+
+function autoSize(t){ if(t.tagName!=="TEXTAREA") return; t.style.height="auto"; t.style.height=(t.scrollHeight+2)+"px"; }
+
+function setupForm(panelId){
+  const panel = document.getElementById(panelId);
+  const fields = [...panel.querySelectorAll(".f[data-k]")];
+  const graded = fields.filter(f => MODEL[f.dataset.k]);
+  panel.querySelector(".ptotal").textContent = graded.length;
+
+  fields.forEach(f=>{
+    const k = f.dataset.k;
+    if(saved[k] !== undefined) f.value = saved[k];
+    if(MODEL[k]){ const m=document.createElement("div"); m.className="model"; m.textContent = MODEL[k]; f.insertAdjacentElement("afterend", m); }
+    f.addEventListener("input", ()=>{ saved[k]=f.value; persist(); autoSize(f); progress(); });
+  });
+  function progress(){ panel.querySelector(".pcount").textContent = graded.filter(f=>f.value.trim()).length; }
+  progress();
+
+  panel.querySelector(".togmodel").addEventListener("change", e=> panel.querySelector(".sheets").classList.toggle("show-model", e.target.checked));
+  panel.querySelector(".fill").addEventListener("click", ()=>{
+    const hasOwn = graded.some(f=>f.value.trim());
+    if(hasOwn && !confirm("Replace your entries with the model answers?")) return;
+    graded.forEach(f=>{ f.value = MODEL[f.dataset.k]; saved[f.dataset.k]=f.value; autoSize(f); });
+    persist(); progress();
+  });
+  panel.querySelector(".clear").addEventListener("click", ()=>{
+    if(!confirm("Clear every field on this form?")) return;
+    fields.forEach(f=>{ f.value=""; delete saved[f.dataset.k]; autoSize(f); });
+    persist(); progress();
+  });
+  panel.querySelector(".print").addEventListener("click", ()=> window.print());
+}
+setupForm("panel-ptf");
+setupForm("panel-mtf");
+window.addEventListener("resize", ()=> document.querySelectorAll(".panel.active textarea.f").forEach(autoSize));
+
+/* ===================== PASSWORD GATE =====================
+   Asked every time the page is opened (nothing is remembered).
+   To change the PIN, replace PW_HASH with the SHA-256 hex of the new PIN. */
+const PW_HASH = "5f3168e9b672a0945245bb902a42dab2854a172da94062382b40e96f92b89223"; // SHA-256 of the PIN
+const MAX_TRIES = 5, LOCK_SECONDS = 30;
+
+function sha256Fallback(ascii){
+  function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  const K=[],H=[];let p=2,c=0;
+  const isP=n=>{for(let f=2;f*f<=n;f++) if(n%f===0) return false; return true;};
+  while(c<64){ if(isP(p)){ if(c<8) H[c]=(Math.pow(p,1/2)*4294967296)|0; K[c++]=(Math.pow(p,1/3)*4294967296)|0; } p++; }
+  const bytes=[...unescape(encodeURIComponent(ascii))].map(ch=>ch.charCodeAt(0));
+  const bitLen=bytes.length*8; bytes.push(0x80); while(bytes.length%64!==56) bytes.push(0);
+  for(let i=7;i>=0;i--) bytes.push(i>3?0:(bitLen>>>(i*8))&255);
+  let h=H.slice();
+  for(let j=0;j<bytes.length;j+=64){
+    const w=[]; for(let i=0;i<16;i++) w[i]=(bytes[j+4*i]<<24)|(bytes[j+4*i+1]<<16)|(bytes[j+4*i+2]<<8)|bytes[j+4*i+3];
+    for(let i=16;i<64;i++){const a=w[i-15],b=w[i-2]; w[i]=(w[i-16]+(rr(a,7)^rr(a,18)^(a>>>3))+w[i-7]+(rr(b,17)^rr(b,19)^(b>>>10)))|0;}
+    let [A,B,C,D,E,F,G,Hh]=h;
+    for(let i=0;i<64;i++){
+      const t1=(Hh+(rr(E,6)^rr(E,11)^rr(E,25))+((E&F)^(~E&G))+K[i]+w[i])|0;
+      const t2=((rr(A,2)^rr(A,13)^rr(A,22))+((A&B)^(A&C)^(B&C)))|0;
+      Hh=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0;
+    }
+    h=[A,B,C,D,E,F,G,Hh].map((v,i)=>(v+h[i])|0);
+  }
+  return h.map(v=>(v>>>0).toString(16).padStart(8,"0")).join("");
+}
+async function sha256(text){
+  try{
+    if(window.crypto && crypto.subtle){
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+  }catch(e){}
+  return sha256Fallback(text);
+}
+
+(function gate(){
+  const form=document.getElementById("gateForm"), pw=document.getElementById("gatePw"),
+        btn=document.getElementById("gateBtn"), msg=document.getElementById("gateMsg");
+  let tries=0, lockTimer=null;
+  document.getElementById("gateShow").addEventListener("change", e=>{ pw.type = e.target.checked ? "text" : "password"; });
+  pw.focus();
+  pw.addEventListener("input", ()=>{
+    pw.value = pw.value.replace(/\D/g,"").slice(0,6);
+    if(pw.value.length===6) form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit",{cancelable:true}));
+  });
+
+  function lockout(){
+    let left=LOCK_SECONDS; pw.disabled=true; btn.disabled=true;
+    const upd=()=>{ msg.textContent=`Too many wrong attempts. Try again in ${left} s.`; };
+    upd();
+    lockTimer=setInterval(()=>{ left--; if(left<=0){ clearInterval(lockTimer); tries=0; pw.disabled=false; btn.disabled=false; msg.textContent=""; pw.focus(); } else upd(); },1000);
+  }
+
+  form.addEventListener("submit", async e=>{
+    e.preventDefault();
+    if(pw.disabled) return;
+    const ok = (await sha256(pw.value)) === PW_HASH;
+    if(ok){
+      document.body.classList.remove("locked");
+      pw.value="";
+      ["mt","pt","pcn"].forEach(k=>{ if(state[k]) state[k].start=Date.now(); }); // timers start on unlock
+      tick();
+      return;
+    }
+    tries++;
+    pw.value=""; pw.focus();
+    form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake");
+    if(tries>=MAX_TRIES){ lockout(); }
+    else { const r=MAX_TRIES-tries; msg.textContent=`Wrong PIN. ${r} attempt${r>1?"s":""} left.`; }
+  });
+})();
+</script>
+</body>
+</html>
