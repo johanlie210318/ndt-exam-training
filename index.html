@@ -11,7 +11,7 @@
 <style>
 :root{
   --bg:#E9EBE8; --surface:#F8F9F7; --ink:#1D2124; --muted:#596166; --line:#C9CEC9;
-  --pt:#B3122E; --mt:#1F3A5F; --pcn:#6E5B0E;
+  --pt:#B3122E; --mt:#1F3A5F; --pcn:#6E5B0E; --vt:#0E6B70;
   --ok:#1D7446; --okbg:#E1F1E7; --bad:#B3122E; --badbg:#F8E2E5;
   --accent:var(--mt);
   color-scheme:light;
@@ -37,9 +37,19 @@ nav.tabs .sep{width:1px;background:var(--line);margin:10px 6px}
 main{max-width:1120px;margin:0 auto;padding:22px 20px 60px}
 .panel{display:none}
 .panel.active{display:block}
-[data-k-acc="mt"]{--accent:var(--mt)} [data-k-acc="pt"]{--accent:var(--pt)} [data-k-acc="pcn"]{--accent:var(--pcn)}
+[data-k-acc="mt"]{--accent:var(--mt)} [data-k-acc="pt"]{--accent:var(--pt)} [data-k-acc="pcn"]{--accent:var(--pcn)} [data-k-acc="vt"]{--accent:var(--vt)}
 
 /* ---------- quiz ---------- */
+.sel{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:16px}
+.seg{display:flex;align-items:center;gap:8px}
+.seg>span{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.seg .grp{display:inline-flex;border:1.5px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:7px 14px;font-weight:600;font-size:.9rem}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.seg button.hard[aria-pressed="true"]{background:#8A1C1C}
+.selinfo{font-size:.85rem;color:var(--muted);margin-left:auto}
+
 .qbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:16px}
 .qbar .ttl{font-weight:700;font-size:1.05rem;margin-right:auto}
 .stat{font-size:.9rem;color:var(--muted)}
@@ -177,11 +187,12 @@ body.locked .gate{display:grid}
 <header class="top">
   <div class="brand">
     <h1>NDT Level 2 exam trainer</h1>
-    <p>Magnetic particle and penetrant testing to PCN and BS EN ISO 9712. Each test draws 40 questions at random from the question bank and shuffles the answers, so every attempt is different. Pass mark is 70%, with 2 minutes allowed per question.</p>
+    <p>Magnetic particle, penetrant and visual testing to PCN and BS EN ISO 9712. Choose the General or Specific theory paper and a Medium or Hard level. Each test draws 40 questions at random and shuffles the answers. Pass mark is 70%.</p>
   </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" data-tab="mt" style="--tabc:var(--mt)" aria-selected="true"><span class="sw" style="background:var(--mt)"></span>MT theory</button>
     <button role="tab" data-tab="pt" style="--tabc:var(--pt)" aria-selected="false"><span class="sw" style="background:var(--pt)"></span>PT theory</button>
+    <button role="tab" data-tab="vt" style="--tabc:var(--vt)" aria-selected="false"><span class="sw" style="background:var(--vt)"></span>VT theory</button>
     <button role="tab" data-tab="pcn" style="--tabc:var(--pcn)" aria-selected="false"><span class="sw" style="background:var(--pcn)"></span>PCN and ISO 9712</button>
     <span class="sep" aria-hidden="true"></span>
     <button role="tab" data-tab="ptf" style="--tabc:var(--pt)" aria-selected="false"><span class="sw" style="background:var(--pt)"></span>PT instruction writing</button>
@@ -192,6 +203,7 @@ body.locked .gate{display:grid}
 <main>
   <section class="panel active" id="panel-mt" data-k-acc="mt" role="tabpanel"></section>
   <section class="panel" id="panel-pt" data-k-acc="pt" role="tabpanel"></section>
+  <section class="panel" id="panel-vt" data-k-acc="vt" role="tabpanel"></section>
   <section class="panel" id="panel-pcn" data-k-acc="pcn" role="tabpanel"></section>
 
   <!-- ================= PT INSTRUCTION FORM ================= -->
@@ -815,21 +827,449 @@ pcn: [
 ]
 };
 
+
+/* ===================== PAPER TAGS FOR ORIGINAL QUESTIONS =====================
+   Original MT/PT questions are kept. Indexes listed here are Specific theory; the rest are General theory. */
+const ORIG_SPEC = {
+  mt: [5,6,29,30,31,49,50,51,52,53,54,55,56,57,59,60],
+  pt: [7,8,9,12,13,14,15,24,25,26,30,31,48,49,50,51,52,53,54,56,59]
+};
+
+/* ===================== ADDITIONAL QUESTIONS =====================
+   gm = General Medium, sm = Specific Medium, gh = General Hard, sh = Specific Hard */
+const EXTRA = {
+mt: {
+gm: [
+{q:"Which magnetising technique applies a field without passing current through the part?",a:["Electromagnetic yoke","Prods","Head shot between contact heads","Clamps (current flow)"],e:"A yoke induces flux through the part between its poles; no current flows through the component, so there is no risk of arc burns."},
+{q:"Water-based magnetic inks normally contain additives such as:",a:["A wetting agent and a corrosion inhibitor","Fluorescent dye and red pigment","Halogenated solvent","Penetrant emulsifier"],e:"Wetting agents help the ink spread evenly and corrosion inhibitors protect the steel surface."},
+{q:"As a discontinuity lies deeper below the surface, its leakage field at the surface becomes:",a:["Weaker and broader","Stronger and sharper","Unchanged","Fluorescent"],e:"The leakage field spreads and weakens before reaching the surface, so deeper discontinuities are harder to detect."}
+],
+sm: [
+{q:"BS EN ISO 23278 acceptance level 2 allows non-linear indications with a major axis up to:",a:["d ≤ 3 mm","d ≤ 2 mm","d ≤ 4 mm","d ≤ 6 mm"],e:"ISO 23278 non-linear limits: level 1 d ≤ 2 mm, level 2 d ≤ 3 mm, level 3 d ≤ 4 mm."},
+{q:"BS EN ISO 23278 acceptance level 3 allows linear indications up to:",a:["l ≤ 6 mm","l ≤ 3 mm","l ≤ 8 mm","l ≤ 1.5 mm"],e:"Linear limits: level 1 l ≤ 1.5 mm, level 2 l ≤ 3 mm, level 3 l ≤ 6 mm."},
+{q:"BS EN ISO 23278 acceptance level 3 allows non-linear indications with a major axis up to:",a:["d ≤ 4 mm","d ≤ 3 mm","d ≤ 6 mm","d ≤ 8 mm"],e:"Non-linear limits: 2, 3 and 4 mm for levels 1, 2 and 3."},
+{q:"To detect transverse cracks in a butt weld with a yoke, the poles are placed:",a:["Along the weld axis, so the field runs along the weld","One on each side of the weld, so the field crosses the weld","Both on the same side of the weld, at right angles to it","Directly on top of each other"],e:"A transverse crack lies across the weld, so the field must run along the weld to cut across it."},
+{q:"To detect longitudinal cracks in a butt weld with a yoke, the poles are placed:",a:["One on each side of the weld, so the field crosses the weld","Along the weld axis","Both on the weld cap, touching","Away from the weld on the same plate"],e:"A longitudinal crack runs along the weld, so the field must cross the weld to intercept it."},
+{q:"Before MT of a weld, the surface should be free from:",a:["Scale, weld spatter, grease, oil and anything that could interfere with the test","Only paint","Only rust","Nothing: MT works through any coating"],e:"Contaminants can hold particles, cause false indications or prevent particle movement."},
+{q:"Who should evaluate MT indications against the acceptance levels for final acceptance?",a:["A Level 2 (or Level 3) certified operator","A Level 1 operator working alone","The welder","Anyone who has read the procedure"],e:"Under ISO 9712, interpreting and evaluating results is a Level 2 task; Level 1 only records and classifies against written criteria."},
+{q:"In the MT instruction, overlapping yoke positions by half the pole spacing (b = d/2) ensures:",a:["Full coverage of the test area with no gaps between effective areas","A higher residual field","Faster demagnetisation","Less ink is needed"],e:"Only the area near the line between the poles is effectively magnetised, so positions must overlap to cover the weld."},
+{q:"Which parameters must the MT test report include according to the instruction (ISO 17638)?",a:["Type of magnetisation, type of current, detection media and viewing conditions","Only the operator’s name","Only the acceptance result","Only the yoke serial number"],e:"The report must identify the procedure and parameters used so the test can be reproduced."},
+{q:"After local grinding to remove an unacceptable indication, the area must be:",a:["Re-tested with the same magnetic system and technique","Accepted without retest","Tested only by PT","Painted before retest"],e:"The instruction (and ISO 17638) requires re-testing and evaluation using the same system and technique."},
+{q:"White contrast paint for weld MT should be applied:",a:["Thin and even, and allowed to dry before magnetising","As thick as possible","Only on the weld cap, not the HAZ","After the magnetic ink"],e:"A thick coating acts like a gap and reduces the leakage field at the surface, lowering sensitivity."}
+],
+gh: [
+{q:"1 tesla is equal to:",a:["10 000 gauss","1000 gauss","100 gauss","1 gauss"],e:"1 T = 10 000 G. The gauss is the CGS unit of flux density."},
+{q:"A tangential field of 2 kA/m in air corresponds to approximately:",a:["25 gauss (25 Oe)","2.5 gauss","250 gauss","2000 gauss"],e:"1 kA/m ≈ 12.6 Oe, which in air is ≈ 12.6 G. So 2 kA/m ≈ 25 G."},
+{q:"A long straight conductor carries 500 A. The field strength 40 mm from its centre (H = I / 2πr) is approximately:",a:["2 kA/m","0.2 kA/m","20 kA/m","12.5 kA/m"],e:"H = 500 / (2 × π × 0.04) ≈ 1990 A/m ≈ 2 kA/m."},
+{q:"Outside a straight current-carrying conductor, the magnetic field strength:",a:["Decreases in inverse proportion to the distance from the centre","Increases with distance","Is constant at all distances","Decreases with the square of the distance"],e:"H = I / 2πr, so doubling the distance halves the field strength."},
+{q:"When DC flows through a solid ferromagnetic bar, the circular field inside the bar is:",a:["Zero at the centre, rising to a maximum at the surface","Maximum at the centre","Uniform across the section","Zero at the surface"],e:"Inside the conductor the field rises from zero at the centre to a maximum at the surface; outside it falls with distance."},
+{q:"A material with a narrow hysteresis loop has:",a:["Low coercive force and low retentivity (magnetically soft)","High retentivity and high coercive force","No permeability","A very high Curie point"],e:"Narrow loops belong to soft materials: easy to magnetise and easy to demagnetise."},
+{q:"A material with a wide hysteresis loop is likely to be:",a:["Magnetically hard, with high retentivity and harder to demagnetise","Magnetically soft and easy to demagnetise","Non-magnetic","Austenitic stainless steel"],e:"A wide loop means high coercive force and high retentivity, typical of hardened or high-carbon steels."},
+{q:"If the field strength is increased far beyond saturation, the most likely result is:",a:["Heavy background and furring that can mask indications","Much better detection of fine cracks","Complete loss of magnetism","The part becomes non-magnetic"],e:"Once saturated, B rises very little, but excess leakage at edges and surface roughness holds particles everywhere."},
+{q:"A bar with a longitudinal crack is magnetised only in a coil. The crack is likely to be:",a:["Missed, because it lies parallel to the longitudinal field","Detected with maximum sensitivity","Detected only on the ends","Detected only with AC"],e:"A coil gives a longitudinal field; a longitudinal crack lies parallel to it and produces little leakage."},
+{q:"Short, stubby parts are difficult to magnetise in a coil mainly because:",a:["A low length-to-diameter ratio gives a strong self-demagnetising effect","They are always non-magnetic","The coil current cannot pass through them","They have too much retentivity"],e:"Poles form close together on short parts; adding pole pieces or extenders increases the effective length."},
+{q:"Skin depth with AC magnetisation decreases when:",a:["The frequency or the permeability increases","The frequency decreases","The current decreases","The part is demagnetised"],e:"Higher frequency and higher permeability concentrate the field closer to the surface."},
+{q:"Half-wave rectified current (HWDC) is often used with dry powder because:",a:["Its pulsation gives particle mobility while the DC component penetrates deeper","It has no magnetic field","It eliminates all non-relevant indications","It works on non-ferrous metals"],e:"HWDC combines good penetration for near-surface discontinuities with pulsation that helps dry particles move."},
+{q:"Ink is applied only after the field is switched off on a low-carbon structural steel. The likely result is:",a:["Weak or no indications, because the material has low retentivity","Stronger indications than the continuous method","Indications only from sub-surface discontinuities","Arc strikes"],e:"Low-carbon steels keep little residual field, so the continuous method is needed."},
+{q:"A large part magnetised with DC still has a residual field after AC demagnetisation. The best next step is:",a:["Demagnetise using reversing DC with step-wise reducing current","Apply more AC at the same level","Heat the part to 200 °C","Accept the residual field"],e:"AC cannot reach the depth of a DC field; reversing, decreasing DC works through the section."},
+{q:"Compared with wet-method particles, dry powder particles are generally:",a:["Larger","Smaller","Identical in size","Liquid"],e:"Wet-method particles are very fine (a few micrometres), which suits fine surface cracks."},
+{q:"A thick non-magnetic coating over the test surface:",a:["Reduces the leakage field at the surface and lowers sensitivity","Increases sensitivity","Has no effect on MT","Makes indications sharper"],e:"The coating lifts the particles away from the leakage field, like an air gap."},
+{q:"Poor contact of yoke legs on a curved surface (air gaps) will:",a:["Reduce the flux entering the part and lower the field strength","Increase the field strength","Have no effect","Demagnetise the part"],e:"Air has much lower permeability than steel, so gaps sharply reduce flux in the part."},
+{q:"Increasing the pole spacing of a yoke generally:",a:["Reduces the field strength midway between the poles","Increases the field strength","Has no effect on field strength","Changes AC into DC"],e:"Flux spreads over a longer path, so the tangential field between the poles drops."},
+{q:"A lamination lying parallel to the plate surface is tested from that surface with MT. It is likely to be:",a:["Missed, because it lies parallel to the field and is not open to the surface","Detected as a sharp line","Detected only with AC","Detected as a round indication"],e:"MT needs the discontinuity to cut across the field near the surface. UT is used for laminations."},
+{q:"Multidirectional (swinging field) magnetisation:",a:["Alternates two fields rapidly so discontinuities of all orientations can be found in one operation","Produces only a circular field","Removes the need for detection media","Only works with permanent magnets"],e:"Combining two fields in rapid sequence sweeps the field direction across the part."},
+{q:"Induced current (toroidal) magnetisation of a ring is used to detect:",a:["Circumferential discontinuities","Axial discontinuities only","Laminations","Sub-surface porosity only"],e:"The induced current flows around the ring, and its circular field intercepts circumferential discontinuities."},
+{q:"If the particle concentration in a magnetic ink is too high, the likely result is:",a:["Heavy background that can mask fine indications","No indications at all","Lower residual field","Arc burns"],e:"Too many particles settle everywhere and reduce contrast."},
+{q:"To measure the tangential field strength, the Hall-effect probe should be:",a:["Placed on the surface so it measures the field component parallel to the surface","Held 100 mm away from the part","Placed in the ink","Held perpendicular to measure the normal field only"],e:"The tangential component at the surface is what ISO 9934 and ISO 17638 specify."},
+{q:"An indication runs the full length of the fusion line on both sides, is fuzzy, and reappears the same after cleaning and re-testing in both directions. The most likely cause is:",a:["A permeability change at the fusion boundary (non-relevant)","A crack along the full weld length","Lint on the surface","Magnetic writing"],e:"Consistent, diffuse indications following the fusion boundary suggest a material permeability change. Confirm with light dressing or another method."},
+{q:"How can magnetic writing be confirmed?",a:["Demagnetise and re-test: the indication disappears","Apply more ink","Increase the field strength","Measure with a luxmeter"],e:"Magnetic writing is caused by local residual magnetism, not a discontinuity."},
+{q:"Particles held by a genuine leakage field will:",a:["Re-form when the area is wiped, re-magnetised and re-inked","Disappear permanently after wiping","Only appear under UV-C","Appear without any magnetic field"],e:"Re-forming under the same conditions is a quick check that an indication is relevant."},
+{q:"A higher coercive force means that demagnetisation:",a:["Requires a stronger reversing field","Is easier","Is not needed","Happens automatically at room temperature"],e:"Coercive force is the reverse field needed to bring the residual flux to zero."},
+{q:"A pie gauge is constructed from:",a:["Ferromagnetic segments brazed together with non-magnetic joints, on a copper backing","A plastic disc with printed lines","A single magnet","Aluminium segments"],e:"The non-magnetic joints act as artificial discontinuities that show the field direction."},
+{q:"Which stainless steel can normally be tested by MT?",a:["Martensitic or ferritic stainless steel (e.g. 410 or 430)","Austenitic 304","Austenitic 316","Any stainless steel"],e:"Ferritic and martensitic grades are ferromagnetic; austenitic grades are not."},
+{q:"An austenitic stainless steel weld overlay on carbon steel is tested by MT. The overlay:",a:["Cannot be tested by MT because it is non-magnetic","Gives the best sensitivity","Must be tested with AC only","Must be tested with the residual method"],e:"PT is used on the non-magnetic overlay."},
+{q:"Why are fluorescent inks more sensitive than colour-contrast inks?",a:["Bright indications glow against a dark background, giving high contrast","They contain more particles","They penetrate into the crack","They work on non-ferrous metals"],e:"Contrast is the key to seeing small indications; fluorescence in a darkened area maximises it."},
+{q:"Which statement about AC and DC magnetisation is correct?",a:["AC is best for surface discontinuities; DC penetrates deeper for near-surface ones","AC penetrates deeper than DC","DC cannot be used with yokes","AC cannot detect surface cracks"],e:"The AC skin effect concentrates flux near the surface; DC gives a more uniform field through the section."},
+{q:"A discontinuity lies at about 45° to the field. Its indication is likely to be:",a:["Weaker than at 90°, but it may still be detected","Impossible to detect","Stronger than at 90°","Non-relevant"],e:"Leakage depends on the component of the field across the discontinuity; testing in two directions covers this."},
+{q:"With a central conductor in a tube, which discontinuities are best detected?",a:["Axial (longitudinal) discontinuities on the bore and outer surface","Circumferential discontinuities only","Laminations","Defects at the tube ends only"],e:"The circular field crosses axial discontinuities."},
+{q:"Magnetic ink is applied to a hot surface well above room temperature. A likely problem is:",a:["Evaporation of the vehicle and poor particle mobility, with possible fire risk for oil-based ink","Higher sensitivity","No effect on testing","Automatic demagnetisation"],e:"Check the ink manufacturer’s temperature limits; dry powder can be used at higher temperatures."},
+{q:"Why should the magnetic ink flow be stopped just before the field is switched off in the continuous method?",a:["So that indications are not washed away before the field is removed","To reduce ink consumption only","To demagnetise the part","To increase the residual field"],e:"If ink flows after the field is off, the weakly held particles can be rinsed away."},
+{q:"Which arrangement gives the most uniform longitudinal field in a part inside a coil?",a:["A long part with a high length-to-diameter ratio","A very short part","A hollow ring","A cube"],e:"Long parts have less self-demagnetisation, so the field along them is more uniform."},
+{q:"Which instrument is used to measure the residual field after demagnetisation?",a:["A field indicator or gaussmeter (Hall-effect)","A luxmeter","A UV radiometer","A settling tube"],e:"Residual field is checked against the limit in the procedure, e.g. < 2 G in the instruction."},
+{q:"A component made of martensitic steel was magnetised and not demagnetised. It is later welded. The likely problem is:",a:["Arc blow, where the residual field deflects the welding arc","Better weld penetration","Lower hardness","No effect"],e:"Residual magnetism deflects the arc, causing lack of fusion and porosity."},
+{q:"Why might a DC yoke detect a sub-surface discontinuity that an AC yoke misses?",a:["DC flux penetrates deeper because there is no skin effect","DC produces fluorescent indications","DC has a higher frequency","AC cannot magnetise steel"],e:"The AC skin effect concentrates flux near the surface."},
+{q:"In MT, the term “furring” describes:",a:["Particles building up over the surface or at edges due to excessive field","A crack indication","Rust on the surface","Ink drying marks"],e:"Furring is a sign of over-magnetisation and can mask real indications."}
+],
+sh: [
+{q:"Under BS EN ISO 23278 level 1, a linear indication 1.8 mm long and 0.4 mm wide is:",a:["Rejected (linear, longer than 1.5 mm)","Accepted (non-linear, under 2 mm)","Accepted (linear under 2 mm)","Not recordable"],e:"1.8 > 3 × 0.4 = 1.2, so it is linear. Level 1 allows l ≤ 1.5 mm."},
+{q:"The same 1.8 mm linear indication is evaluated to ISO 23278 level 2. It is:",a:["Accepted (l ≤ 3 mm)","Rejected","Evaluated as non-linear","Evaluated to level 1"],e:"Level 2 allows linear indications up to 3 mm."},
+{q:"An MT indication measures 2.5 mm × 1.0 mm. Under ISO 23278 level 1 it is:",a:["Non-linear and rejected (d > 2 mm)","Linear and rejected","Non-linear and accepted","Linear and accepted"],e:"2.5 ≤ 3 × 1.0, so it is non-linear. Level 1 allows d ≤ 2 mm."},
+{q:"The 2.5 mm × 1.0 mm non-linear indication is evaluated to ISO 23278 level 2. It is:",a:["Accepted (d ≤ 3 mm)","Rejected","Treated as linear","Treated as a crack and rejected"],e:"Level 2 non-linear limit is 3 mm."},
+{q:"An indication measures 4.0 mm × 1.0 mm. Which ISO 23278 level would accept it?",a:["Level 3 only (linear, l ≤ 6 mm)","Levels 1, 2 and 3","Level 2 and 3","None"],e:"4.0 > 3.0 so it is linear: level 1 limit 1.5, level 2 limit 3, level 3 limit 6 mm."},
+{q:"An indication is exactly 3.0 mm long and 1.0 mm wide. Under ISO 23278 it is classed as:",a:["Non-linear (length not greater than 3 × width)","Linear","Rounded porosity only","Not classifiable"],e:"Linear means length > 3 × width. Exactly 3 × is non-linear, so at level 2 (d ≤ 3) it is accepted."},
+{q:"A rounded indication 5 mm across is evaluated to ISO 23278 level 3. It is:",a:["Rejected (d > 4 mm)","Accepted (d ≤ 6 mm)","Accepted (d ≤ 8 mm)","Treated as linear"],e:"Level 3 non-linear limit is 4 mm."},
+{q:"A linear indication exactly 1.5 mm long is evaluated to ISO 23278 level 1. By the standard’s table it is:",a:["Acceptable, because the limit is l ≤ 1.5 mm","Rejectable, because it equals 1.5 mm","Non-linear","Not recordable"],e:"The table reads l ≤ 1.5 mm. The training instruction says “equal to or greater than 1.5 shall be rejected”, which conflicts with the standard; follow the standard."},
+{q:"A tangential field of 1.5 kA/m is measured between the yoke poles at 150 mm spacing. The correct action is:",a:["Reduce the pole spacing (or improve contact) to reach at least 2 kA/m","Proceed: 1.5 kA/m is enough","Increase the pole spacing","Switch to the residual method"],e:"ISO 17638 recommends 2–6 kA/m. Reducing spacing increases the field."},
+{q:"A tangential field of 8 kA/m is measured on the weld. The concern is:",a:["Over-magnetisation, giving background and furring that can mask indications","Too little sensitivity","No concern at all","Loss of magnetism"],e:"The recommended range is 2–6 kA/m; increase the pole spacing or use a weaker setting."},
+{q:"Using the instruction’s rule b = d/2, the overlap for a pole spacing of 120 mm is:",a:["60 mm","120 mm","30 mm","240 mm"],e:"b = 120 / 2 = 60 mm."},
+{q:"Ink was applied after the field was switched off on an S355 weld. The test result is:",a:["Invalid: re-test with the continuous method","Valid, because S355 has high retentivity","Valid if the ink is fluorescent","Valid if the yoke was AC"],e:"Structural steels have low retentivity, so the residual method is not reliable here."},
+{q:"Illuminance at the surface is 650 lx. This is acceptable for:",a:["Colour-contrast (black ink) inspection, but not fluorescent inspection","Fluorescent inspection only","Neither technique","Both techniques"],e:"Colour contrast needs ≥ 500 lx; fluorescent needs ≤ 20 lx ambient light."},
+{q:"UV-A irradiance at the test surface measures 8 W/m². For fluorescent MT this is:",a:["Not acceptable: at least 10 W/m² is required","Acceptable","Acceptable if ambient light is high","Acceptable for colour contrast only"],e:"ISO 3059 requires at least 10 W/m² of UV-A at the surface."},
+{q:"A yoke passes its lifting test at 150 mm spacing, but the procedure uses up to 200 mm. The lifting test is:",a:["Not valid: it must be done at the maximum pole spacing used","Valid for any spacing","Only needed for DC yokes","Not needed for AC yokes"],e:"Lifting force falls as spacing increases, so check at the spacing actually used."},
+{q:"After testing, the gaussmeter reads 5 G; the instruction requires < 2 G. You should:",a:["Repeat demagnetisation and re-measure","Accept it","Paint over the area","Record it and release the part"],e:"The residual field must meet the procedure limit before release."},
+{q:"The yoke pole spacing is set to 60 mm. Against the instruction (d ≥ 75 mm per ISO 17638) this is:",a:["Not compliant","Compliant","Only a problem for fluorescent ink","Only a problem with DC"],e:"The instruction requires d of at least 75 mm."},
+{q:"A sub-surface lack of fusion lies 3 mm below the surface of a 6 mm butt weld. The AC yoke is likely to:",a:["Miss it; a volumetric method such as UT or RT is more suitable","Detect it easily","Detect it only with fluorescent ink","Detect it as a sharp line"],e:"The AC skin effect limits MT mainly to surface and very near-surface discontinuities."},
+{q:"A longitudinal toe crack runs along a butt weld. If the yoke is only ever placed along the weld axis, the crack will probably be:",a:["Missed, because the field runs parallel to it","Detected with maximum sensitivity","Detected as a rounded indication","Detected only in the HAZ"],e:"This is why two directions are required."},
+{q:"A fuzzy indication along a weld toe appears in both field directions. A good way to confirm whether it is relevant is:",a:["Lightly dress the area and re-test, or confirm with PT","Increase the field strength until it disappears","Accept it without checking","Measure the light level"],e:"Geometry at the toe can hold particles; light dressing removes the geometric effect."},
+{q:"A test report is missing the type of current used. Against the instruction’s reporting requirements this is:",a:["Non-compliant: the type of current must be reported","Acceptable, because it is optional","Acceptable for AC yokes","Only needed for Level 3"],e:"The report must describe the type of magnetisation, type of current, detection media and viewing conditions."},
+{q:"An inspector enters a darkened area from bright daylight to perform fluorescent MT. Before inspecting they should:",a:["Allow time for their eyes to adapt to the dark","Start immediately","Wear photochromic glasses","Switch on the white light"],e:"Dark adaptation improves the ability to see faint fluorescent indications."},
+{q:"Yoke spacing is 125 mm and the measured field is 4 kA/m. Against the instruction (100–125 mm, 2–6 kA/m) this is:",a:["Acceptable","Too weak","Too strong","Not measurable"],e:"Both the spacing and the field strength are within the instruction’s ranges."},
+{q:"Which standard would you open to check the acceptance limit of an MT indication on a weld?",a:["BS EN ISO 23278","BS EN ISO 17638","BS EN ISO 9934-2","BS EN ISO 3059"],e:"ISO 23278 gives the acceptance levels; ISO 17638 gives the test technique."}
+]
+},
+
+pt: {
+gm: [
+{q:"A Type III (dual-purpose) penetrant can be inspected under:",a:["White light or UV-A","UV-A only","White light only","Infrared light"],e:"Dual-purpose penetrants are visible in white light and also fluoresce under UV-A."},
+{q:"Penetration (dwell) time is measured from:",a:["Application of the penetrant until excess penetrant removal begins","Developer application to inspection","Pre-cleaning to post-cleaning","The end of removal until developer application"],e:"Dwell time is the time the penetrant stays on the surface to enter discontinuities."},
+{q:"When removing excess fluorescent penetrant, removal is best checked:",a:["Under UV-A light","Under bright white light only","With a luxmeter","By touch"],e:"UV-A shows remaining background fluorescence, helping to avoid under- or over-removal."},
+{q:"For water-washable penetrant, the rinse should be a coarse, low-pressure spray because:",a:["High pressure can wash penetrant out of discontinuities","It makes the penetrant fluorescent","It speeds up drying","It increases dwell time"],e:"Over-washing is a major risk with water-washable penetrants."},
+{q:"Water-based (aqueous) developers are applied:",a:["To the wet surface after rinsing, before drying","Only to a fully dried surface","Before the penetrant","After inspection"],e:"Aqueous developers are applied immediately after rinsing; the part is then dried."},
+{q:"Dry powder developer is mainly used with:",a:["Fluorescent penetrants","Colour-contrast penetrants","Magnetic ink","Solvent cleaners only"],e:"Dry powder gives poor contrast for red dye but works well with fluorescent indications."},
+{q:"Which pre-cleaning method is suitable before PT?",a:["Solvent wiping or vapour degreasing","Shot blasting a soft alloy","Wire brushing with heavy pressure","Painting the surface"],e:"Mechanical methods can close discontinuity openings; chemical cleaning removes contaminants without smearing."}
+],
+sm: [
+{q:"BS EN ISO 23277 acceptance level 2 allows linear indications up to:",a:["l ≤ 4 mm","l ≤ 2 mm","l ≤ 8 mm","l ≤ 3 mm"],e:"ISO 23277 linear limits: 2, 4 and 8 mm for levels 1, 2 and 3."},
+{q:"BS EN ISO 23277 acceptance level 2 allows non-linear indications up to:",a:["d ≤ 6 mm","d ≤ 4 mm","d ≤ 8 mm","d ≤ 2 mm"],e:"Non-linear limits: 4, 6 and 8 mm for levels 1, 2 and 3."},
+{q:"BS EN ISO 23277 acceptance level 3 allows non-linear indications up to:",a:["d ≤ 8 mm","d ≤ 6 mm","d ≤ 4 mm","d ≤ 10 mm"],e:"Level 3 non-linear limit is 8 mm."},
+{q:"BS EN ISO 3452-4 covers:",a:["Penetrant testing equipment","Reference blocks","Viewing conditions","Acceptance levels"],e:"Part 4 specifies equipment."},
+{q:"Penetrant testing at temperatures above 50 °C is covered by:",a:["BS EN ISO 3452-5","BS EN ISO 3452-6","BS EN ISO 3452-3","BS EN ISO 23277"],e:"Part 5 covers testing above 50 °C; Part 6 covers testing below 10 °C."},
+{q:"Penetrant testing at temperatures below 10 °C is covered by:",a:["BS EN ISO 3452-6","BS EN ISO 3452-5","BS EN ISO 3452-2","BS EN ISO 12706"],e:"Part 6 covers low-temperature testing with qualified products and procedures."},
+{q:"BS EN ISO 12706 is the standard for:",a:["Penetrant testing vocabulary","Penetrant testing equipment","Acceptance levels for welds","Viewing conditions"],e:"ISO 12706 defines terms used in PT."}
+],
+gh: [
+{q:"Capillary rise in a narrow tube is:",a:["Inversely proportional to the tube radius","Directly proportional to the tube radius","Independent of the radius","Proportional to the square of the radius"],e:"h = 2γ cos θ / (ρ g r): narrower openings draw liquid higher."},
+{q:"From h = 2γ cos θ / (ρ g r), capillary rise increases when:",a:["Surface tension is higher and the contact angle is lower","The contact angle approaches 90°","Density increases","The opening is wider"],e:"Good wetting (small θ, cos θ near 1) and adequate surface tension increase capillary action."},
+{q:"A liquid has a contact angle of 120° on a surface. It will:",a:["Not wet the surface and will be depressed in a capillary","Wet the surface very well","Act as an ideal penetrant","Fluoresce"],e:"Contact angles above 90° mean poor wetting; a penetrant needs a low contact angle."},
+{q:"With a lipophilic emulsifier, an emulsification time that is too long causes:",a:["Over-removal: penetrant is removed from discontinuities","Heavy background","Better sensitivity","No effect"],e:"The emulsifier diffuses into penetrant inside discontinuities, making it washable."},
+{q:"With a lipophilic emulsifier, an emulsification time that is too short causes:",a:["Excessive background from incompletely removed penetrant","Over-removal","Loss of all indications","Faster development"],e:"Unemulsified surface penetrant will not rinse away cleanly."},
+{q:"Increasing the concentration of a hydrophilic emulsifier generally:",a:["Makes removal faster and more aggressive","Makes removal slower","Has no effect","Turns it into a developer"],e:"Concentration and contact time control how much penetrant is removed."},
+{q:"Which is the correct sequence for a lipophilic post-emulsifiable process (method B)?",a:["Penetrant, dwell, emulsifier (no prerinse), emulsification time, water rinse, dry, developer","Penetrant, prerinse, emulsifier, final rinse, developer","Penetrant, solvent wipe, emulsifier, developer","Emulsifier, penetrant, rinse, developer"],e:"Lipophilic emulsifiers go directly onto the penetrant layer; there is no prerinse."},
+{q:"Which is the correct sequence for a hydrophilic post-emulsifiable process (method D)?",a:["Penetrant, dwell, water prerinse, emulsifier, final water rinse, dry, developer","Penetrant, emulsifier, prerinse, developer","Penetrant, solvent wipe, emulsifier","Prerinse, penetrant, emulsifier, developer"],e:"The prerinse removes most surface penetrant so less emulsifier is needed."},
+{q:"With an aqueous developer, the drying step takes place:",a:["After the developer is applied","Before the developer is applied","Before the penetrant is applied","Drying is not needed"],e:"Aqueous developer goes on the wet surface; drying then forms the developer coating."},
+{q:"Why should fluorescent PT not be performed after a colour-contrast test on the same area?",a:["Red dye residues can quench fluorescence and reduce sensitivity","Fluorescent penetrant reacts with steel","It is faster","Colour contrast improves fluorescence"],e:"Residual red dye in discontinuities can block penetration and absorb the fluorescence."},
+{q:"Excessive exposure of fluorescent penetrant to UV light or heat can cause:",a:["Fading of fluorescent brightness","Greater sensitivity","A change to colour contrast","Lower viscosity only"],e:"Fluorescent dyes degrade with prolonged UV exposure and high temperature."},
+{q:"After etching to remove smeared metal before PT, the part must be:",a:["Neutralised, rinsed and dried thoroughly","Tested immediately while wet","Coated with developer","Shot blasted"],e:"Acid residues in discontinuities can reduce fluorescence and attack the part."},
+{q:"On a reference block, the cracks are faint or missing and the background is very clean. The most likely cause is:",a:["Over-removal of excess penetrant","Under-removal","Developer too thin","Penetrant dwell too long"],e:"Removing too aggressively takes penetrant out of the cracks."},
+{q:"On a reference block there is heavy red background all over. The most likely cause is:",a:["Under-removal of excess penetrant","Over-removal","Developer not applied","Too short a dwell time"],e:"Residual surface penetrant stains the developer everywhere."},
+{q:"Indications look broad and blurred, and fine cracks on the reference block are not visible. A likely cause is:",a:["Developer applied too thickly","Developer applied too thinly","Light level too high","Dwell time too long"],e:"A heavy developer layer masks fine indications."},
+{q:"An indication is wiped with a solvent-dampened swab and re-developed, and it reappears. This suggests:",a:["Penetrant is retained in a real discontinuity","A false indication from lint","Over-removal","A non-relevant indication"],e:"A reservoir of penetrant in a discontinuity bleeds out again."},
+{q:"Which technique is most suitable for very fine, tight fatigue cracks on a smooth machined part?",a:["Fluorescent, post-emulsifiable penetrant","Colour-contrast, water-washable penetrant","Dual-purpose with dry developer","Any colour-contrast technique"],e:"Fluorescent post-emulsifiable systems offer high sensitivity with controlled removal."},
+{q:"Which technique suits large, rough castings with good water supply?",a:["Fluorescent water-washable penetrant","Solvent-removable colour contrast with aerosols","Lipophilic post-emulsifiable","No PT is possible on castings"],e:"Water-washable penetrant is easy to remove from rough surfaces."},
+{q:"Why is dry powder developer not normally used with colour-contrast penetrant?",a:["It gives poor contrast for red indications","It is too sensitive","It reacts with red dye","It is fluorescent"],e:"A thin white non-aqueous coat gives the best contrast for red dye."},
+{q:"For colour-contrast penetrant, the most sensitive developer form is usually:",a:["Non-aqueous (solvent-based) developer","Dry powder","Water-soluble","No developer"],e:"Solvent-based developers draw penetrant out effectively and give a white background."},
+{q:"A UV-A lamp is moved from 380 mm to 760 mm from the surface. The irradiance becomes roughly:",a:["One quarter","One half","Double","Unchanged"],e:"Approximating a point source, intensity follows the inverse square law: double the distance gives ¼."},
+{q:"Rough surfaces affect PT mainly by:",a:["Increasing background and making removal more difficult","Improving sensitivity","Removing the need for developer","Speeding up dwell"],e:"Penetrant trapped in roughness produces background that can mask indications."},
+{q:"Why should UV-A rather than UV-B or UV-C be used for fluorescent inspection?",a:["Shorter UV wavelengths are harmful to eyes and skin","UV-C is brighter","UV-B does not exist","UV-A is cheaper only"],e:"UV-A sources are filtered to block harmful shorter wavelengths."},
+{q:"Penetrant used on oxygen system components must be:",a:["Compatible with liquid oxygen (LOX-compatible)","Any standard product","Fluorescent only","Water-washable only"],e:"Some penetrant residues can react violently with oxygen."},
+{q:"For leak testing with penetrant, the penetrant and developer are applied:",a:["On opposite sides of the wall","On the same side","Only on the inside","Mixed together"],e:"Penetrant passing through a through-wall leak appears on the developer on the other side."},
+{q:"An indication grows wider as development continues. To size it accurately, you should:",a:["Assess its size soon after it forms, because bleeding makes it grow","Wait as long as possible","Measure it after post-cleaning","Ignore its width"],e:"Indications spread through the developer, so later measurements overstate the size."},
+{q:"The sensitivity achieved in PT depends on:",a:["The complete system: penetrant, remover, developer and process control","The penetrant alone","Only the developer","Only the light level"],e:"Penetrant products are classified and used as a system."},
+{q:"Drying with hot air for too long at high temperature can cause:",a:["Penetrant to dry in discontinuities, giving poor bleed-out","Better indications","Over-removal","No effect"],e:"Dried penetrant cannot be drawn out by the developer."},
+{q:"Developer contaminated with penetrant can cause:",a:["False indications","Better sensitivity","Over-removal","No effect"],e:"Keep developer clean; contaminated powder or suspension marks the surface."},
+{q:"Water contamination of a water-washable penetrant can:",a:["Reduce its washability and sensitivity (water tolerance exceeded)","Improve its sensitivity","Turn it into a developer","Increase fluorescence"],e:"Penetrants have a limited water tolerance; beyond it, they can gel or separate."},
+{q:"Why is lipophilic post-emulsifiable penetrant less suited to rough surfaces?",a:["The emulsifier cannot reach evenly into roughness, leaving background","It is too easily removed from cracks","It does not fluoresce","It needs no water"],e:"Water-washable penetrant is easier on rough surfaces."},
+{q:"Which change most increases the time needed for penetration?",a:["Testing at low temperature, which raises viscosity","Using a smaller opening","Using a higher contact angle","Using more developer"],e:"Cold penetrant is more viscous, so penetration slows."},
+{q:"Which statement about viscosity is correct?",a:["Viscosity affects the speed of penetration, not whether penetration occurs","High viscosity always gives better sensitivity","Viscosity has no effect on dwell","Low viscosity prevents penetration"],e:"Wetting determines whether a penetrant enters; viscosity mainly affects how fast."},
+{q:"Indications appear in a dual-purpose test under white light but are much brighter under UV-A. This shows:",a:["Fluorescent viewing gives higher sensitivity","The indications are false","The developer is too thin","The light meter is faulty"],e:"Dual-purpose penetrants are more sensitive when viewed under UV-A."},
+{q:"Why might a fine crack not show after grinding a soft aluminium surface before PT?",a:["Grinding smeared metal over the crack opening","Aluminium cannot be penetrant tested","Grinding makes cracks wider","The crack is magnetic"],e:"Smeared metal must be removed by etching before PT."},
+{q:"An aerosol can is very cold and sprays unevenly. The correct action is:",a:["Let it warm naturally to room temperature","Heat it with a torch","Shake it in warm water above 50 °C","Use it anyway"],e:"Aerosols must never be heated directly; follow the safety data sheet."},
+{q:"Halogen content in penetrant materials is controlled for titanium and austenitic stainless steel mainly to avoid:",a:["Stress corrosion cracking","Loss of fluorescence","Excess background","Magnetisation"],e:"Halogens (chlorine, fluorine) can cause stress corrosion in these materials."},
+{q:"A water-washable fluorescent penetrant is used on a part with shallow, wide discontinuities. The main risk is:",a:["Over-washing, removing penetrant from the discontinuities","Too much background","Excessive sensitivity","Developer will not stick"],e:"Post-emulsifiable penetrants protect shallow, wide discontinuities better."}
+],
+sh: [
+{q:"A PT indication measures 3 mm × 1 mm. Under ISO 23277 level 1 it is:",a:["Non-linear and accepted (d ≤ 4 mm)","Linear and rejected","Linear and accepted","Non-linear and rejected"],e:"3 is not greater than 3 × 1, so it is non-linear. Level 1 allows d ≤ 4 mm."},
+{q:"A PT indication measures 3.5 mm × 1 mm. Under ISO 23277 level 1 it is:",a:["Linear and rejected (l > 2 mm)","Non-linear and accepted","Linear and accepted","Non-linear and rejected"],e:"3.5 > 3 × 1, so it is linear. Level 1 allows l ≤ 2 mm."},
+{q:"The same 3.5 mm linear indication is evaluated to ISO 23277 level 2. It is:",a:["Accepted (l ≤ 4 mm)","Rejected","Non-linear","Evaluated to level 1"],e:"Level 2 linear limit is 4 mm."},
+{q:"An indication measures 5 mm × 1.2 mm. Which ISO 23277 level accepts it?",a:["Level 3 only","Levels 2 and 3","All levels","None"],e:"5 > 3.6 so it is linear: limits are 2, 4 and 8 mm, so only level 3 accepts it."},
+{q:"A rounded indication 5 mm in diameter is evaluated to ISO 23277 level 1. It is:",a:["Rejected (d > 4 mm)","Accepted","Treated as linear","Not recordable"],e:"Level 1 non-linear limit is 4 mm; level 2 (≤ 6 mm) would accept it."},
+{q:"The acceptance level is specified as 2X. A linear indication 3 mm long is:",a:["Rejected, because linear indications are evaluated to level 1 (l ≤ 2 mm)","Accepted, because level 2 allows 4 mm","Treated as non-linear","Ignored"],e:"The suffix X means all linear indications are assessed to level 1."},
+{q:"The acceptance level is specified as 3X. A non-linear indication 7 mm across is:",a:["Accepted: X applies only to linear indications, and level 3 allows d ≤ 8 mm","Rejected to level 1","Rejected to level 2","Treated as linear"],e:"The X suffix changes the evaluation of linear indications only."},
+{q:"A linear indication exactly 2 mm long is evaluated to ISO 23277 level 1. It is:",a:["Accepted (l ≤ 2 mm)","Rejected","Non-linear","Not recordable"],e:"The limit is “less than or equal to”, so 2 mm is acceptable."},
+{q:"An indication is 2.4 mm long and 0.8 mm wide. Under ISO 23277 level 1 it is:",a:["Non-linear and accepted (2.4 = 3 × 0.8, d ≤ 4 mm)","Linear and rejected","Linear and accepted","Non-linear and rejected"],e:"Length equal to 3 × width is non-linear."},
+{q:"An indication is 2.4 mm long and 0.5 mm wide. Under ISO 23277 level 1 it is:",a:["Linear and rejected (l > 2 mm)","Non-linear and accepted","Linear and accepted","Not classifiable"],e:"2.4 > 1.5, so it is linear; level 1 allows l ≤ 2 mm."},
+{q:"The specimen surface is at 55 °C. Using standard products, PT to ISO 3452-1 is:",a:["Not permitted unless products and procedure are qualified for that temperature (ISO 3452-5)","Permitted with a longer dwell","Permitted if the developer is thicker","Permitted with fluorescent only"],e:"Standard PT covers 10–50 °C."},
+{q:"The workshop temperature is 6 °C. You should:",a:["Use products and a procedure qualified for low temperature (ISO 3452-6), or warm the part into range","Proceed with the normal 10 min dwell","Reduce the dwell time","Skip the developer"],e:"Below 10 °C, penetration is slower and standard qualifications do not apply."},
+{q:"After solvent removal, the part is dried with hot air at 70 °C. Against the instruction this is:",a:["Non-compliant: the component must not exceed 50 °C","Compliant","Only an issue for fluorescent penetrant","Required to speed up testing"],e:"Overheating dries penetrant in the discontinuities."},
+{q:"Illuminance for a colour-contrast inspection measures 380 lx. You should:",a:["Increase the lighting to at least 500 lx before inspecting","Proceed: 380 lx is enough","Switch to fluorescent","Use a thicker developer"],e:"ISO 3059 requires at least 500 lx for colour contrast."},
+{q:"For fluorescent PT, ambient visible light in the booth is 40 lx. This is:",a:["Too bright: maximum is 20 lx","Acceptable","Too dark","Acceptable if UV-A is above 10 W/m²"],e:"High ambient light reduces the contrast of fluorescent indications."},
+{q:"The instruction specifies a 10 min dwell, but only 4 min were used. The result is:",a:["Invalid: repeat the test with the specified dwell","Valid if indications were seen","Valid for colour contrast","Valid if the developer was thick"],e:"A short dwell may not allow penetrant into tight discontinuities."},
+{q:"Final inspection is left until 45 minutes after developing. The main problem is:",a:["Indications may bleed and blur, making sizing and evaluation unreliable","Indications are smaller","Higher sensitivity","None"],e:"ISO 3452-1 gives a typical development time of 10–30 min."},
+{q:"Non-aqueous developer is sprayed while the solvent remover is still wet on the surface. The likely effect is:",a:["Remover dilutes the developer and penetrant, reducing sensitivity","Higher sensitivity","Faster development with no drawback","Fluorescent indications"],e:"Allow the surface to dry after removal before applying developer."},
+{q:"BS EN ISO 3452-3 Type 1 reference blocks have Ni-Cr coatings with nominal thicknesses of:",a:["10, 20, 30 and 50 µm","1, 2, 3 and 5 mm","0.1, 0.2, 0.3 and 0.5 mm","100, 200, 300 and 500 µm"],e:"The cracks in the plated layer have depths equal to the coating thickness."},
+{q:"A BS EN ISO 3452-3 Type 2 reference block contains:",a:["Five star-shaped cracks and areas of different surface roughness","A single straight crack","Drilled holes","Magnetic flaws"],e:"Type 2 blocks check overall performance and removability."},
+{q:"Which item is required in the PT test report according to the instruction?",a:["Designation of the penetrant system used, test temperatures and viewing conditions","Only the operator’s name","Only the acceptance result","Only the date"],e:"The report must allow the test to be reproduced and assessed."},
+{q:"A site weld must be tested where there is no water or power. The most practical PCN technique is:",a:["IICe: colour contrast, solvent removable, non-aqueous developer","IAa: fluorescent water-washable with dry developer","IBa: fluorescent lipophilic","Any fluorescent technique"],e:"Aerosol colour-contrast kits need only white light and solvent."},
+{q:"Who specifies the acceptance level for PT of a weld?",a:["The application standard, code, specification or contract","The Level 1 operator","The penetrant manufacturer","The developer"],e:"The acceptance level is set by the product or contract requirements; the instruction quotes it."},
+{q:"An undercut along the weld toe gives a PT indication. To evaluate the undercut depth you would:",a:["Measure it by visual testing with a gauge against the weld quality level","Size it from the PT bleed-out width","Ignore it","Use ISO 23277 only"],e:"PT shows the location; dimensional imperfections are measured by VT."},
+{q:"The note to ISO 23277 Table 1 warns that with the X suffix:",a:["The probability of detecting indications smaller than the original level’s limits may be low","All indications are accepted","Only fluorescent penetrant may be used","Non-linear indications are ignored"],e:"The X suffix tightens linear evaluation but does not improve detection of very small indications."},
+{q:"An indication is linear and 1.8 mm long. Under ISO 23277 level 1 it is:",a:["Accepted (l ≤ 2 mm)","Rejected","Non-linear","Evaluated to level 2"],e:"1.8 mm is within the 2 mm limit."}
+]
+},
+
+vt: {
+gm: [
+{q:"Visual testing (VT) is best described as:",a:["Examination of a surface by eye, with or without optical aids","Testing using X-rays","Testing using sound waves","Testing using magnetic flux"],e:"VT uses the human eye, aided or unaided, often with measuring tools."},
+{q:"Direct visual testing means:",a:["An uninterrupted optical path from the eye to the surface, with or without simple aids like magnifiers or mirrors","Using a video camera only","Inspecting a radiograph","Measuring with ultrasonic thickness gauges"],e:"Direct VT includes the use of magnifiers and mirrors."},
+{q:"Indirect (remote) visual testing uses:",a:["Borescopes, fibrescopes, videoscopes or cameras","Only a hand magnifier","Only the naked eye","Penetrant and developer"],e:"Remote VT is used when direct access is not possible."},
+{q:"In the eye, cones are responsible for:",a:["Colour vision and fine detail in good light","Night vision only","Focusing the lens","Producing tears"],e:"Cones work in bright light; rods work in low light."},
+{q:"In the eye, rods are mainly responsible for:",a:["Vision in low light, without colour","Colour vision","Fine detail","Focusing"],e:"Rods are very sensitive to light but do not detect colour."},
+{q:"The part of the retina that gives the sharpest vision is the:",a:["Fovea","Blind spot","Iris","Cornea"],e:"The fovea is densely packed with cones."},
+{q:"The ISO 9712 near-vision requirement is the ability to read:",a:["Jaeger 1 or Times Roman N 4.5 at not less than 30 cm","A number plate at 20 m","Jaeger 10 at 1 m","Any large print"],e:"Near vision is checked at least annually."},
+{q:"A common test for colour vision is:",a:["The Ishihara test","The Jaeger test","The Snellen test only","A luxmeter reading"],e:"Ishihara plates test red-green colour perception."},
+{q:"The unit of illuminance is the:",a:["Lux","Candela","Watt","Lumen per steradian"],e:"Illuminance (light falling on a surface) is measured in lux."},
+{q:"Illuminance at the test surface is measured with a:",a:["Light meter (luxmeter)","Gaussmeter","Micrometer","Feeler gauge"],e:"The meter is placed at the surface being inspected."},
+{q:"According to the inverse square law, illuminance from a point source:",a:["Is inversely proportional to the square of the distance","Is proportional to the distance","Does not change with distance","Is inversely proportional to the distance"],e:"Doubling the distance reduces illuminance to a quarter."},
+{q:"Glare during VT can be reduced by:",a:["Changing the angle of the light or using diffuse lighting","Increasing the light intensity","Moving the eye closer","Using tinted glasses only"],e:"Glare from reflective surfaces hides detail."},
+{q:"Low-angle (grazing) lighting is useful for:",a:["Revealing surface texture, ripples and small surface irregularities","Inspecting inside a pipe","Measuring colour","Reducing shadows"],e:"Light at a low angle casts shadows from small surface features."},
+{q:"A hand magnifier increases the apparent size of an object but:",a:["Reduces the field of view and depth of field","Increases the field of view","Removes the need for lighting","Measures depth"],e:"Higher magnification means seeing a smaller area in focus."},
+{q:"A rigid borescope is best suited to:",a:["Straight-line access through a port or hole","Inspecting around several bends","Measuring weld throat","Colour vision tests"],e:"Flexible fibrescopes or videoscopes are used where the path bends."},
+{q:"A fibrescope transmits the image through:",a:["A coherent bundle of optical fibres","A camera chip at the tip","Mirrors only","Radio waves"],e:"Each fibre carries one part of the image."},
+{q:"A videoscope differs from a fibrescope because it:",a:["Has a camera sensor at the tip and shows the image on a screen","Uses only lenses","Cannot bend","Needs no light source"],e:"Videoscopes give a digital image that can be recorded."},
+{q:"An inspection mirror is used to:",a:["View areas that are out of the direct line of sight","Measure weld size","Magnetise the part","Measure light levels"],e:"Mirrors extend direct VT to hidden areas."},
+{q:"A multi-purpose welding gauge (cam-type) can measure:",a:["Excess weld metal, undercut depth, fillet size and misalignment","Only temperature","Only light level","Only hardness"],e:"Bridge cam gauges combine several weld measurements."},
+{q:"A fillet weld gauge is used to measure:",a:["Leg length and throat thickness","Pipe wall thickness","Surface roughness","Light level"],e:"Fillet gauges check weld size against the drawing."},
+{q:"A hi-lo gauge is used to measure:",a:["Misalignment (mismatch) between joined parts","Undercut length","Spatter","Light level"],e:"Hi-lo gauges check internal and external mismatch on pipe joints."},
+{q:"Vernier calipers can measure:",a:["External, internal and depth dimensions","Only light","Only angles","Only hardness"],e:"Calipers are general-purpose measuring tools."},
+{q:"Feeler gauges are used to measure:",a:["Small gaps","Weld cap height","Light level","Colour"],e:"Feeler blades of known thickness check gaps, such as root gaps."},
+{q:"A pit depth gauge is used to measure:",a:["The depth of corrosion pits","Weld width","Light level","Pipe diameter"],e:"Pit depth is important for remaining wall assessment."},
+{q:"Before VT, the surface should be:",a:["Clean and free from scale, spatter, oil and anything that could hide imperfections","Painted","Covered with developer","Magnetised"],e:"Contaminants can hide or imitate imperfections."},
+{q:"Eye fatigue during long inspections can be reduced by:",a:["Taking regular breaks","Increasing glare","Working faster","Using dim lighting"],e:"Fatigue reduces detection reliability."},
+{q:"VT can detect:",a:["Surface imperfections and dimensional deviations","Internal porosity","Internal lack of fusion","Laminations not open to the surface"],e:"VT only sees what is visible on the surface."},
+{q:"VT is usually performed:",a:["First, before other NDT methods","Only after RT and UT","Only if other methods fail","Never on welds"],e:"VT finds obvious problems early and is inexpensive."},
+{q:"VT results can be recorded by:",a:["Sketches, photographs or video","Only memory","Only radiographs","Magnetic ink"],e:"Records should include a scale and identification."},
+{q:"Contrast between an imperfection and its background affects:",a:["How easily the imperfection can be seen","Only the colour of the part","The weld strength","Nothing"],e:"Higher contrast improves detection."},
+{q:"Accommodation of the eye is:",a:["The ability to change focus for different distances","Adapting to colour","Adapting to darkness","Measuring light"],e:"Accommodation decreases with age, which affects near vision."},
+{q:"The standard near-point viewing distance used to calculate magnifier power is about:",a:["250 mm","25 mm","1 m","600 mm"],e:"Magnifying power ≈ 250 mm / focal length."},
+{q:"Visual acuity during inspection is affected by:",a:["Lighting, contrast, fatigue and viewing angle","Only the inspector’s age","Only the part material","Only the time of day"],e:"All these factors influence what the inspector can see."},
+{q:"Pitting corrosion is:",a:["Localised corrosion forming small cavities","Uniform loss of thickness","Cracking under stress","Wear from friction"],e:"Pits can be deep even when the surface looks mostly sound."},
+{q:"Erosion is material loss caused by:",a:["Flowing fluid or particles impacting the surface","Chemical attack only","Fatigue","Heat treatment"],e:"Erosion often appears at bends and changes of section in pipework."},
+{q:"Beach marks on a fracture surface indicate:",a:["Fatigue crack growth","Ductile overload","Corrosion only","Weld porosity"],e:"Beach marks show crack front positions during intermittent fatigue loading."},
+{q:"The light source used for direct VT should normally be:",a:["White light of adequate intensity","UV-A","Infrared","Red light"],e:"White light gives true colours and good contrast."},
+{q:"Which is a limitation of VT?",a:["It cannot detect imperfections below the surface","It requires radiation safety","It needs a couplant","It only works on ferromagnetic material"],e:"Surface-only detection is the main limitation."},
+{q:"A torch or lamp used for VT should be positioned to:",a:["Light the surface well without causing glare or masking shadows","Shine directly into the eyes","Be as far away as possible","Light only the background"],e:"Correct positioning improves contrast and visibility."},
+{q:"A steel rule is mainly used in VT to measure:",a:["Lengths and positions of imperfections","Undercut depth precisely","Light level","Colour"],e:"Rules give lengths and locations for records."},
+{q:"Why should the inspector’s near vision be checked regularly?",a:["Vision can change over time and affects detection of small imperfections","It is only needed once","It improves with age","It measures colour vision"],e:"ISO 9712 requires annual near-vision checks."}
+],
+sm: [
+{q:"BS EN ISO 17637 requires a minimum illuminance at the surface of:",a:["350 lx","500 lx","100 lx","1000 lx"],e:"ISO 17637: minimum 350 lx; 500 lx recommended."},
+{q:"BS EN ISO 17637 recommends an illuminance of:",a:["500 lx","350 lx","200 lx","2000 lx"],e:"500 lx is recommended; 350 lx is the minimum."},
+{q:"For direct VT, BS EN ISO 17637 requires the eye to be within:",a:["600 mm of the surface","1 m of the surface","300 mm of the surface","2 m of the surface"],e:"Access must allow the eye within 600 mm."},
+{q:"For direct VT, BS EN ISO 17637 requires a viewing angle of not less than:",a:["30°","10°","45°","60°"],e:"The eye must be at an angle of at least 30° to the surface."},
+{q:"According to BS EN ISO 17637, wearing tinted goggles (e.g. protective sunglasses):",a:["Increases the minimum illuminance required","Reduces the illuminance required","Has no effect","Is required"],e:"Tinted lenses reduce the light reaching the eye."},
+{q:"If direct access is not possible, BS EN ISO 17637 says to consider:",a:["Remote inspection using mirrors, borescopes, fibre optics or cameras","Skipping VT","Using PT only","Using RT only"],e:"Remote VT methods extend access."},
+{q:"If VT results are inconclusive, BS EN ISO 17637 recommends:",a:["Supplementing VT with other surface NDT methods","Accepting the weld","Rejecting the weld","Repeating VT with less light"],e:"PT or MT can clarify surface indications."},
+{q:"Does BS EN ISO 17637 define the extent of visual testing?",a:["No: the extent is set by the application standard or agreement","Yes: 10% of all welds","Yes: 100% always","Yes: only butt welds"],e:"The extent is specified elsewhere, e.g. in the product standard or contract."},
+{q:"VT of joint preparation checks that:",a:["The shape and dimensions of the preparation meet the welding procedure (WPS)","The weld has no porosity","The weld is ground flush","The finished weld size is correct"],e:"Preparation is checked before welding starts."},
+{q:"VT during welding checks, for example, that:",a:["Each run is cleaned and slag removed before the next run","The final weld size is correct","Radiographs are acceptable","The part is demagnetised"],e:"Inter-run cleaning prevents slag inclusions and lack of fusion."},
+{q:"VT of the finished weld checks that:",a:["The weld is cleaned, has correct profile and dimensions, and has no visible imperfections","Only the weld length is correct","Only paint is applied","Only the welder’s stamp is present"],e:"ISO 17637 lists checks for cleaning, profile and imperfections."},
+{q:"VT of repaired welds checks that:",a:["The excavation removed the imperfection and the repair meets the original requirements","The repair is painted","The repair is longer than the original weld","Only the repair was ground"],e:"Repairs must meet the original requirements."},
+{q:"Acceptance criteria for visual testing of steel welds are commonly taken from:",a:["BS EN ISO 5817 quality levels","BS EN ISO 23277","BS EN ISO 3452-1","BS EN ISO 9934-1"],e:"ISO 5817 gives limits for imperfections in arc-welded steel joints."},
+{q:"BS EN ISO 5817 quality levels B, C and D are, in order:",a:["Stringent, intermediate, moderate","Moderate, intermediate, stringent","Intermediate, stringent, moderate","All the same"],e:"B is the most demanding, D the least."},
+{q:"Which BS EN ISO 5817 quality level is the most demanding?",a:["B","C","D","A"],e:"Level B has the tightest limits."},
+{q:"BS EN ISO 6520-1 is used to:",a:["Classify and number geometric imperfections in welds","Set acceptance limits","Qualify welders","Specify lighting"],e:"ISO 6520-1 gives reference numbers such as 100 (cracks) and 5011 (undercut)."},
+{q:"In BS EN ISO 6520-1, group 1 (100) imperfections are:",a:["Cracks","Cavities","Solid inclusions","Imperfect shape"],e:"Group 1 is cracks."},
+{q:"In BS EN ISO 6520-1, group 2 (200) imperfections are:",a:["Cavities (e.g. porosity)","Cracks","Lack of fusion","Imperfect shape"],e:"Group 2 covers gas pores and shrinkage cavities."},
+{q:"In BS EN ISO 6520-1, group 3 (300) imperfections are:",a:["Solid inclusions (e.g. slag)","Cracks","Cavities","Miscellaneous"],e:"Group 3 includes slag, flux, oxide and metallic inclusions."},
+{q:"In BS EN ISO 6520-1, group 4 (400) imperfections are:",a:["Lack of fusion and penetration","Cracks","Cavities","Imperfect shape"],e:"Group 4 covers lack of fusion (401) and lack of penetration (402)."},
+{q:"In BS EN ISO 6520-1, group 5 (500) imperfections are:",a:["Imperfect shape and dimensions","Cracks","Cavities","Solid inclusions"],e:"Group 5 includes undercut, excess weld metal and misalignment."},
+{q:"BS EN ISO 6520-1 reference 5011 is:",a:["Continuous undercut","Excess weld metal","Spatter","Gas pore"],e:"5012 is intermittent undercut."},
+{q:"BS EN ISO 6520-1 reference 502 is:",a:["Excess weld metal (butt weld)","Undercut","Overlap","Root concavity"],e:"503 is excessive convexity of a fillet weld."},
+{q:"BS EN ISO 6520-1 references 601 and 602 are:",a:["Stray arc and spatter","Crack and pore","Undercut and overlap","Lack of fusion and penetration"],e:"Group 6 covers miscellaneous imperfections."},
+{q:"BS EN 13018 covers:",a:["General principles of visual testing","Acceptance levels for welds","PT equipment","MT detection media"],e:"EN 13018 gives the general principles for VT."},
+{q:"BS EN ISO 17635 gives:",a:["General rules for NDT of fusion welds in metallic materials","Lighting levels for VT","PT acceptance levels","Personnel certification"],e:"ISO 17635 helps select methods and acceptance levels for welds."},
+{q:"Under BS EN ISO 5817, cracks are:",a:["Not permitted at any quality level","Permitted at level D","Permitted if under 2 mm","Permitted at level C"],e:"All quality levels reject cracks (excluding micro-cracks found only by microscopy)."},
+{q:"Under BS EN ISO 5817, overlap (506) at quality level B is:",a:["Not permitted","Permitted up to 0.2 b","Permitted up to 1 mm","Always permitted"],e:"Overlap is only permitted at level D (h ≤ 0.2 b)."},
+{q:"BS EN ISO 17637 states that VT of welds and evaluation for final acceptance shall be performed by:",a:["Qualified and capable personnel, with ISO 9712 certification recommended","Any welder","Only the client","Only Level 3"],e:"Personnel qualification is covered in clause 5 of ISO 17637."},
+{q:"A cold shut in a casting is:",a:["A discontinuity where two streams of metal met but did not fuse","A crack from rapid cooling of a weld","A lap in a forging","Porosity from moisture"],e:"Cold shuts form when metal is too cold to fuse together."},
+{q:"A hot tear in a casting is caused by:",a:["Restrained contraction while the metal is still hot and weak","Excess current","Fatigue in service","Corrosion"],e:"Hot tears are jagged cracks, often at changes of section."},
+{q:"A forging lap is:",a:["Metal folded over onto the surface and forged in without fusing","A gas pore","A weld undercut","A crack from heat treatment"],e:"Laps look like shallow, linear discontinuities."},
+{q:"A lamination in plate:",a:["Lies parallel to the surface and may be seen at cut edges","Runs through the thickness","Is a weld defect","Is caused by welding current"],e:"Laminations come from inclusions or porosity flattened during rolling."},
+{q:"A seam in a bar or rod is:",a:["A longitudinal surface discontinuity from rolling","A circumferential crack","A weld root defect","A corrosion pit"],e:"Seams run along the length of wrought products."},
+{q:"VT of a weld is normally performed in the:",a:["As-welded condition, while access is still possible","Painted condition only","After burial","Only after RT"],e:"Access may be lost later, e.g. after assembly or coating."}
+],
+gh: [
+{q:"A magnifier has a focal length of 50 mm. Its approximate magnifying power is:",a:["×5","×2","×10","×50"],e:"Magnifying power ≈ 250 / f = 250 / 50 = 5."},
+{q:"A magnifier has a focal length of 25 mm. Its approximate magnifying power is:",a:["×10","×5","×25","×2.5"],e:"250 / 25 = 10."},
+{q:"A lamp gives 800 lx at 1 m. At 2 m the illuminance is about:",a:["200 lx","400 lx","1600 lx","100 lx"],e:"Inverse square law: 800 / 2² = 200 lx."},
+{q:"A lamp gives 600 lx at 0.5 m. At 1.5 m the illuminance is about:",a:["67 lx","200 lx","300 lx","1800 lx"],e:"Distance tripled: 600 / 3² ≈ 67 lx."},
+{q:"A lamp gives 125 lx at 1 m. To reach 500 lx, the lamp should be moved to about:",a:["0.5 m","0.25 m","2 m","0.75 m"],e:"Halving the distance increases illuminance four times: 125 × 4 = 500 lx."},
+{q:"A fibrescope image shows a fine honeycomb pattern. This is caused by:",a:["The individual fibres in the image bundle","A faulty light source","Dirt on the part","Magnetic interference"],e:"Each fibre carries one picture element."},
+{q:"Black dots that stay in the same place on a fibrescope image are usually:",a:["Broken fibres in the image bundle","Corrosion pits","Weld spatter","Shadows from the light guide"],e:"Broken fibres transmit no light."},
+{q:"Moving a borescope tip closer to the object generally:",a:["Increases magnification and reduces the field of view","Reduces magnification","Increases the field of view","Has no effect"],e:"Closer objects appear larger but less area is visible."},
+{q:"Depth of field in an optical system is generally greater with:",a:["Lower magnification and a smaller aperture","Higher magnification","A larger aperture","Less light"],e:"High magnification reduces the range in focus."},
+{q:"Reading a scale from an angle rather than straight on can cause:",a:["Parallax error","Glare","Colour error","Magnetic error"],e:"Always read scales with the eye perpendicular to them."},
+{q:"A vernier caliper (0.02 mm resolution) reads 12 mm on the main scale and the 7th vernier line coincides. The reading is:",a:["12.14 mm","12.07 mm","12.70 mm","19.00 mm"],e:"12 + 7 × 0.02 = 12.14 mm."},
+{q:"A metric micrometer shows 5.5 mm on the sleeve and 28 on the thimble (0.01 mm per division). The reading is:",a:["5.78 mm","5.28 mm","8.30 mm","5.528 mm"],e:"5.5 + 28 × 0.01 = 5.78 mm."},
+{q:"An equal-leg mitre fillet weld has a leg length of 10 mm. Its theoretical throat is about:",a:["7 mm","10 mm","5 mm","14 mm"],e:"Throat a ≈ 0.7 × leg z = 7.07 mm."},
+{q:"A fillet weld needs a design throat of 5 mm. The minimum equal leg length is about:",a:["7 mm","5 mm","3.5 mm","10 mm"],e:"Leg z ≈ 1.41 × a = 7.1 mm."},
+{q:"Under low light, colour perception is lost because:",a:["Rods, which do not detect colour, take over from cones","Cones work better in low light","The pupil closes","The lens changes colour"],e:"This is why adequate white light is needed for colour judgements."},
+{q:"Moving from bright light into darkness, the eye takes:",a:["Longer to adapt than when moving from dark to bright","No time to adapt","The same time either way","Less time to adapt than from dark to bright"],e:"Dark adaptation takes minutes; light adaptation is much faster."},
+{q:"An inspector with red-green colour deficiency may have difficulty with:",a:["Judging heat tint colours or colour-coded markings","Measuring lengths","Reading a vernier","Using a borescope"],e:"Colour perception requirements depend on the method and task."},
+{q:"To reveal a very shallow depression on a smooth machined surface, the best lighting is:",a:["Grazing (low-angle) light","Light directly perpendicular to the surface","UV-A","No light"],e:"Low-angle light casts shadows from small height changes."},
+{q:"A highly polished surface reflects the lamp straight into the eye. The best solution is:",a:["Use diffuse lighting or change the light angle","Increase the light intensity","Remove all lighting","Use a magnifier"],e:"Specular reflection (glare) hides surface detail."},
+{q:"Blue or straw heat tint on a stainless steel weld usually indicates:",a:["Surface oxidation from inadequate shielding or high heat input","Lack of fusion","Porosity","Correct cleaning"],e:"Heat tint can reduce corrosion resistance and may need removal."},
+{q:"The capability of a remote visual system should be demonstrated with:",a:["A resolution target or test card at the working distance","A luxmeter only","A magnetic field indicator","A penetrant reference block"],e:"This proves the system can resolve the required detail."},
+{q:"Using a higher-power magnifier normally means:",a:["A shorter working distance","A longer working distance","A larger field of view","Greater depth of field"],e:"Stronger lenses must be held closer to the object."},
+{q:"The image seen in a single flat mirror is:",a:["Laterally reversed","Upside down and enlarged","Identical in every way","Magnified ×2"],e:"Remember this when recording positions seen in a mirror."},
+{q:"In a potentially explosive atmosphere, lighting equipment for VT must be:",a:["Intrinsically safe or certified for that zone","As bright as possible","UV-A only","Mains powered"],e:"Ordinary torches can be an ignition source."},
+{q:"Before VT inside a vessel (confined space), you must:",a:["Have a permit and confirm the atmosphere is safe","Only check the light level","Only bring a magnifier","Enter alone quickly"],e:"Confined space safety is essential."},
+{q:"Corrosion under insulation is difficult to detect by VT because:",a:["The insulation hides the surface; it must be removed for direct VT","It glows under UV","It is always internal","It only occurs on stainless steel"],e:"VT can only assess what is visible."},
+{q:"Yellow sodium lighting makes VT of coloured features difficult because:",a:["Its narrow spectrum distorts colour discrimination","It is too bright","It produces UV","It is too cold"],e:"White light with good colour rendering is preferred."},
+{q:"A photograph used as a VT record should include:",a:["A scale and identification of the part and location","Only the imperfection","Only the inspector","No reference marks"],e:"Without scale and ID, the photograph cannot be interpreted later."},
+{q:"For a concave fillet weld, the actual throat compared with 0.7 × leg length is:",a:["Smaller","Larger","The same","Unrelated"],e:"Concavity reduces the effective throat, so measure the throat directly."},
+{q:"Angular distortion of a welded plate can be measured with:",a:["A straight edge with feeler gauges or a protractor","A luxmeter","A pit gauge only","A videoscope only"],e:"Distortion is a deviation from the intended shape."},
+{q:"Fatigue cracks in welded structures most often start at:",a:["Weld toes and other stress raisers","The centre of the parent plate","Painted surfaces","Bolt heads only"],e:"Stress concentration at the toe promotes fatigue initiation."},
+{q:"Stress corrosion cracking requires:",a:["Tensile stress, a susceptible material and a corrosive environment","Only high temperature","Only compressive stress","Only vibration"],e:"Removing any one of the three can prevent SCC."},
+{q:"Chloride stress corrosion cracking is a particular risk for:",a:["Austenitic stainless steels","Plain carbon steel in dry air","Copper only","Plastics"],e:"Chlorides plus tensile stress can crack austenitic stainless steel."},
+{q:"Cavitation damage typically appears as:",a:["Rough, pitted surfaces on pump impellers and valves","Smooth uniform thinning","Straight cracks at weld toes","Laminations"],e:"Collapsing vapour bubbles remove metal."},
+{q:"Creep damage is associated with:",a:["Components operating under stress at high temperature","Low-temperature brittle fracture","Corrosion under paint","Arc strikes"],e:"Creep causes slow deformation and cavities over time."},
+{q:"An imperfection is 0.1 mm wide. Using a ×10 magnifier it appears about:",a:["1 mm wide","0.01 mm wide","10 mm wide","0.1 mm wide"],e:"Apparent size = actual size × magnification."},
+{q:"An inspector needs to see a weld root through a 10 mm access hole along a curved path. The best tool is:",a:["A flexible videoscope or fibrescope","A rigid borescope","A hand magnifier","A plane mirror only"],e:"Flexible scopes can follow bends."},
+{q:"An articulating tip on a videoscope is used to:",a:["Steer the view to look at surfaces around the probe","Measure light","Magnetise the part","Clean the lens"],e:"Articulation lets the inspector look sideways and backwards."},
+{q:"Which factor most improves the detectability of a fine crack in VT?",a:["Good contrast with correct lighting angle and clean surface","Faster inspection","Lower light levels","Viewing from 2 m away"],e:"Contrast and lighting matter more than magnification alone."}
+],
+sh: [
+{q:"Butt weld cap width b = 20 mm. ISO 5817 level C limit for excess weld metal (h ≤ 1 mm + 0.15 b, max 7 mm) is:",a:["4 mm","3 mm","6 mm","7 mm"],e:"1 + 0.15 × 20 = 4 mm."},
+{q:"Butt weld cap width b = 20 mm. ISO 5817 level B limit for excess weld metal (h ≤ 1 mm + 0.1 b, max 5 mm) is:",a:["3 mm","4 mm","2 mm","5 mm"],e:"1 + 0.1 × 20 = 3 mm."},
+{q:"Butt weld cap width b = 20 mm. ISO 5817 level D limit for excess weld metal (h ≤ 1 mm + 0.25 b, max 10 mm) is:",a:["6 mm","5 mm","4 mm","10 mm"],e:"1 + 0.25 × 20 = 6 mm."},
+{q:"Butt weld cap width b = 50 mm, level B (h ≤ 1 mm + 0.1 b, max 5 mm). The limit is:",a:["5 mm","6 mm","3 mm","10 mm"],e:"1 + 5 = 6 mm, but the maximum of 5 mm applies."},
+{q:"Plate thickness t = 8 mm. ISO 5817 level C limit for undercut (h ≤ 0.1 t, max 0.5 mm) is:",a:["0.5 mm","0.8 mm","1.0 mm","0.4 mm"],e:"0.1 × 8 = 0.8 mm, capped at 0.5 mm."},
+{q:"Plate thickness t = 8 mm. ISO 5817 level D limit for undercut (h ≤ 0.2 t, max 1 mm) is:",a:["1.0 mm","1.6 mm","0.8 mm","0.5 mm"],e:"0.2 × 8 = 1.6 mm, capped at 1 mm."},
+{q:"Plate thickness t = 6 mm. ISO 5817 level B limit for undercut (h ≤ 0.05 t, max 0.5 mm) is:",a:["0.3 mm","0.5 mm","0.6 mm","0.05 mm"],e:"0.05 × 6 = 0.3 mm."},
+{q:"Plate thickness t = 2 mm. Under ISO 5817 level B, undercut is:",a:["Not permitted","Permitted up to 0.1 mm","Permitted up to 0.5 mm","Permitted up to 0.2 mm"],e:"For t = 0.5 to 3 mm, undercut is not permitted at level B."},
+{q:"A measured undercut of 0.4 mm on a 10 mm plate is assessed to ISO 5817 level B. It is:",a:["Acceptable (limit 0.5 mm)","Rejectable","Acceptable only at level D","Not measurable"],e:"0.05 × 10 = 0.5 mm; 0.4 mm is within the limit."},
+{q:"A measured undercut of 0.6 mm on a 10 mm plate is assessed to ISO 5817 level C. It is:",a:["Rejectable (limit 0.5 mm)","Acceptable","Acceptable up to 1.0 mm","Not assessable"],e:"0.1 × 10 = 1.0 mm, capped at 0.5 mm."},
+{q:"A butt weld has a toe angle of 120°. Under ISO 5817 (D ≥ 90°, C ≥ 110°, B ≥ 150°) it meets:",a:["Levels C and D, but not B","All levels","Level D only","No level"],e:"120° is ≥ 110° but < 150°."},
+{q:"A butt weld has a toe angle of 95°. Under ISO 5817 it meets:",a:["Level D only","Levels C and D","All levels","No level"],e:"Level C needs ≥ 110°."},
+{q:"Root concavity on t = 8 mm, level C (h ≤ 0.1 t, max 1 mm). The limit is:",a:["0.8 mm","1.0 mm","0.5 mm","1.6 mm"],e:"0.1 × 8 = 0.8 mm, below the 1 mm cap."},
+{q:"Root concavity on t = 12 mm, level B (h ≤ 0.05 t, max 0.5 mm). The limit is:",a:["0.5 mm","0.6 mm","1.2 mm","0.25 mm"],e:"0.05 × 12 = 0.6 mm, capped at 0.5 mm."},
+{q:"Overlap (506) at level D is limited to h ≤ 0.2 b. For b = 10 mm, the limit is:",a:["2 mm","1 mm","0.2 mm","Not permitted"],e:"0.2 × 10 = 2 mm. Levels C and B do not permit overlap."},
+{q:"Fillet weld width b = 10 mm. ISO 5817 level C limit for excessive convexity (h ≤ 1 mm + 0.15 b, max 4 mm) is:",a:["2.5 mm","1.5 mm","4 mm","3.5 mm"],e:"1 + 0.15 × 10 = 2.5 mm."},
+{q:"A butt weld cap 15 mm wide has 3.5 mm excess weld metal. At ISO 5817 level C (1 + 0.15 b) it is:",a:["Rejectable (limit 3.25 mm)","Acceptable","Acceptable up to 4.75 mm","Not assessable"],e:"1 + 0.15 × 15 = 3.25 mm; 3.5 mm exceeds it."},
+{q:"The same 3.5 mm cap height on a 15 mm wide weld is assessed at level D (1 + 0.25 b). It is:",a:["Acceptable (limit 4.75 mm)","Rejectable","Acceptable only at level B","Not assessable"],e:"1 + 0.25 × 15 = 4.75 mm."},
+{q:"A 0.5 mm long surface crack is found at ISO 5817 level D. It is:",a:["Rejectable: cracks are not permitted","Acceptable at level D","Acceptable if under 1 mm","Acceptable after painting"],e:"Cracks are not permitted at any quality level."},
+{q:"Visible lack of fusion at a weld toe is assessed to ISO 5817 level D. It is:",a:["Not permitted","Permitted up to 1 mm","Permitted at level D only","Permitted if short"],e:"Lack of fusion (401) is not permitted at any level (micro lack of fusion found only by microscopy is treated separately)."},
+{q:"Linear misalignment of plates (507), level C, h ≤ 0.15 t, max 4 mm. For t = 10 mm the limit is:",a:["1.5 mm","1.0 mm","2.5 mm","4 mm"],e:"0.15 × 10 = 1.5 mm."},
+{q:"An inspector wears tinted safety glasses and measures 400 lx. Under ISO 17637:",a:["More light is needed, because tinted lenses increase the minimum illuminance","400 lx is always enough","Tinted glasses lower the requirement","VT is not allowed"],e:"350 lx is the minimum without tint; tint raises the requirement and 500 lx is recommended."},
+{q:"The inspector’s eye can only get to 800 mm from the weld. Under ISO 17637 this is:",a:["Not adequate for direct VT; get closer or use remote methods","Adequate","Adequate with 1000 lx","Adequate if the angle is 90°"],e:"Direct VT needs the eye within 600 mm."},
+{q:"The viewing angle to the weld surface is only 20°. Under ISO 17637 this is:",a:["Not adequate: at least 30° is required","Adequate","Adequate with magnification","Only a problem for fillet welds"],e:"Shallow viewing angles hide surface features."},
+{q:"A fillet weld with design throat a = 5 mm has equal legs of 6 mm. The weld is likely:",a:["Undersize (throat ≈ 4.2 mm)","Oversize","Correct","Impossible to judge"],e:"0.7 × 6 ≈ 4.2 mm, below the required 5 mm."},
+{q:"A fillet weld with design throat a = 5 mm has equal legs of 8 mm. The theoretical throat is about:",a:["5.6 mm, which meets the requirement","4.2 mm, undersize","8 mm","11.3 mm"],e:"0.7 × 8 = 5.6 mm ≥ 5 mm."},
+{q:"Which document would you check to find the reference number of an imperfection for a VT report?",a:["BS EN ISO 6520-1","BS EN ISO 17637","BS EN ISO 5817 only","BS EN 13018"],e:"ISO 6520-1 classifies imperfections; ISO 5817 uses these numbers for its limits."},
+{q:"Under ISO 5817, the symbol b in excess weld metal limits refers to:",a:["The width of the weld reinforcement","The plate thickness","The throat thickness","The length of the weld"],e:"h is the height and b the width of the reinforcement."}
+]
+}
+};
+
+/* Top-up questions */
+EXTRA.mt.sh.push(
+{q:"A fillet weld is tested with an AC yoke. To detect cracks along the weld toe, the poles are best placed:",a:["One on each plate, so the field crosses the toe","Both on the weld cap along its length","Both on the same plate, parallel to the weld","On the weld root side only"],e:"A toe crack runs along the weld, so the field must cross it."},
+{q:"An indication on the weld cap is 2 mm long and 1 mm wide. Under ISO 23278 level 1 it is:",a:["Non-linear and accepted (d ≤ 2 mm)","Linear and rejected","Non-linear and rejected","Linear and accepted"],e:"2 ≤ 3 × 1, so it is non-linear; level 1 allows d ≤ 2 mm."},
+{q:"Which acceptance level in ISO 23278 is the most demanding?",a:["Level 1","Level 2","Level 3","They are all equal"],e:"Level 1 has the smallest permitted indication sizes."},
+{q:"Fluorescent MT is planned on site in daylight. To meet ISO 3059, you must:",a:["Darken the area so ambient light is 20 lx or less","Use 500 lx white light","Use extra ink","Inspect only at noon"],e:"Use a tent or cover if the area cannot be darkened; otherwise use colour-contrast ink."},
+{q:"A pie gauge shows no clear lines with the yoke energised. The most likely cause is:",a:["Insufficient field strength or wrong field direction at that position","Too much contrast paint only","Ambient light too high","The part is demagnetised"],e:"Check pole contact, spacing and yoke function, then measure the field."}
+);
+EXTRA.pt.gh.push(
+{q:"Why should solvent never be sprayed directly on the surface when removing excess colour-contrast penetrant?",a:["It can dissolve penetrant out of shallow discontinuities","It makes the developer fluorescent","It increases background","It is too slow"],e:"Use a cloth slightly moistened with solvent instead."},
+{q:"A penetrant indication is bright red but appears in a straight line along a machined shoulder of a shaft. It is most likely:",a:["Non-relevant, caused by geometry trapping penetrant","A crack","A false indication from lint","Porosity"],e:"Confirm by examining the geometry; re-test or use another method if in doubt."},
+{q:"Developer is applied as a thin, even film. Applying it unevenly in patches may cause:",a:["Inconsistent sensitivity, with fine indications missed in thick areas","Higher sensitivity everywhere","Over-removal","Faster dwell"],e:"Uniform coverage is needed for consistent results."},
+{q:"Which property of a penetrant reduces the risk of it drying out during long dwell times?",a:["Low volatility","High volatility","High flash point only","Bright colour"],e:"Volatile penetrants evaporate and may dry on the surface."},
+{q:"Fluorescent indications look faint. The UV-A lamp reads 15 W/m² at the surface and ambient light is 60 lx. The most likely cause of poor visibility is:",a:["Ambient light is too high (over 20 lx)","UV-A is too low","The penetrant is too sensitive","The developer is too thin"],e:"Excess ambient light reduces the contrast of fluorescent indications."}
+);
+EXTRA.vt.gh.push(
+{q:"A videoscope image is too dark when viewing a distant surface inside a vessel. The best improvement is:",a:["Move the tip closer or increase the illumination","Reduce the light intensity","Use a mirror only","Switch off the screen backlight"],e:"Light from the tip falls off rapidly with distance."},
+{q:"Two magnifiers have focal lengths of 100 mm and 50 mm. Compared with the 100 mm lens, the 50 mm lens gives:",a:["Twice the magnification (×5 versus ×2.5)","Half the magnification","The same magnification","Four times the magnification"],e:"250/100 = ×2.5 and 250/50 = ×5."},
+{q:"A weld surface is inspected with light falling directly behind the inspector’s head. The main problem is:",a:["The inspector’s shadow falls on the area being inspected","Too much glare","Too much UV","None"],e:"Position the light to the side to avoid shadowing the area."},
+{q:"Why should VT records note the lighting level and any optical aids used?",a:["So the inspection conditions can be shown to meet the procedure and be repeated","They are only for decoration","Because lighting changes the material","Only for Level 3 inspectors"],e:"Traceable conditions support the validity of the results."}
+);
+
+/* Shared welding product technology (Specific theory, used for MT, PT and VT) */
+const WELD = {
+m: [
+{q:"A likely cause of undercut is:",a:["Excessive current or travel speed, or incorrect electrode angle","Low current only","Too much preheat","Moisture in the flux"],e:"High current melts the parent metal at the toe without filling it."},
+{q:"A likely cause of porosity in a weld is:",a:["Moisture, contamination or loss of shielding gas","Excessive travel speed only","Too much filler metal","Post-weld heat treatment"],e:"Gas trapped in the solidifying weld metal forms pores."},
+{q:"A likely cause of lack of sidewall fusion is:",a:["Insufficient heat input or incorrect technique","Excessive current","Too much preheat","Correct electrode angle"],e:"Weld metal flows onto the sidewall without melting it."},
+{q:"Slag inclusions are often caused by:",a:["Inadequate cleaning between runs","High shielding gas flow","Using TIG","Too much preheat"],e:"Slag left on a run gets trapped by the next run."},
+{q:"Hydrogen (cold) cracking needs:",a:["Hydrogen, a susceptible (hard) microstructure and tensile stress","Only high temperature","Only sulphur","Only compressive stress"],e:"Low temperature (below about 200 °C) also allows cracking to occur."},
+{q:"Hydrogen cracks in carbon steel welds are most often found in the:",a:["Heat-affected zone","Weld cap surface only","Unaffected parent metal far from the weld","Paint layer"],e:"Hard HAZ microstructures are susceptible."},
+{q:"The main purpose of preheating is to:",a:["Slow the cooling rate and help hydrogen escape, reducing cracking risk","Increase spatter","Make the weld cool faster","Remove paint"],e:"Slower cooling reduces hardness and allows hydrogen diffusion."},
+{q:"Solidification cracks usually appear:",a:["Along the weld centreline","In the parent metal far from the weld","Only in the HAZ","Only in castings"],e:"They form as the last liquid solidifies at the centre."},
+{q:"Lamellar tearing occurs:",a:["In the parent plate under T or corner joints, due to through-thickness stress and inclusions","In the weld cap","Only in aluminium","Only in fillet weld throats"],e:"It has a step-like appearance parallel to the plate surface."},
+{q:"A crater crack forms:",a:["At the end of a weld run where the crater shrinks","At the start of a run only","In the parent metal","In the root only"],e:"Proper crater filling reduces the risk."},
+{q:"ISO 4063 process number 111 is:",a:["Manual metal arc (MMA/SMAW)","TIG","MAG","Submerged arc"],e:"111 = metal arc welding with covered electrode."},
+{q:"ISO 4063 process number 141 is:",a:["TIG welding with solid filler","MMA","MAG","Oxy-acetylene"],e:"141 = tungsten inert gas welding."},
+{q:"ISO 4063 process number 135 is:",a:["MAG welding with solid wire","TIG","MMA","Submerged arc"],e:"135 = metal active gas welding with solid wire."},
+{q:"Which welding process uses a blanket of granular flux and has no visible arc?",a:["Submerged arc welding (121)","TIG (141)","MAG (135)","MMA (111)"],e:"The arc is buried under the flux."},
+{q:"Because hydrogen cracks can form hours after welding, NDT for them is often:",a:["Delayed for a specified hold time after welding","Done while the weld is red hot","Never required","Done before welding"],e:"Codes often specify hold times (e.g. 16–48 h) before final NDT."},
+{q:"Overlap (cold lap) in a weld is:",a:["Weld metal covering the parent surface without fusing to it","A crack in the root","A pore at the surface","A type of misalignment"],e:"Overlap creates a notch at the toe."},
+{q:"Excessive spatter is commonly caused by:",a:["Too high current, long arc length or wrong settings","Correct parameters","Preheating","Low current only"],e:"Spatter can also hide surface imperfections."}
+],
+h: [
+{q:"The IIW carbon equivalent formula is:",a:["CE = C + Mn/6 + (Cr + Mo + V)/5 + (Ni + Cu)/15","CE = C + Si/4","CE = Mn + Cr + Ni","CE = C × Mn"],e:"CE estimates hardenability and hydrogen cracking risk."},
+{q:"A steel with a higher carbon equivalent:",a:["Has higher hardenability and needs more preheat to avoid cracking","Is easier to weld without preheat","Cannot be welded","Is non-magnetic"],e:"Higher CE means harder HAZ microstructures."},
+{q:"Solidification cracking is promoted by:",a:["A high depth-to-width bead ratio and impurities such as sulphur and phosphorus","Low current","Preheat","Low carbon content only"],e:"Deep, narrow beads trap impurities at the centreline."},
+{q:"Lamellar tearing can be reduced by:",a:["Using through-thickness (Z-quality) steel or buttering the plate surface","Increasing travel speed","Using thicker plate only","Skipping preheat"],e:"Z-grade steels have improved through-thickness ductility."},
+{q:"Under-bead cracking is a form of:",a:["Hydrogen cracking in the HAZ","Solidification cracking","Lamellar tearing","Reheat cracking"],e:"It lies in the HAZ just below the weld bead."},
+{q:"Arc energy (heat input) increases when:",a:["Travel speed decreases (other factors constant)","Travel speed increases","Current decreases","Voltage decreases"],e:"Arc energy = (V × I × 60) / (travel speed in mm/min × 1000) kJ/mm."},
+{q:"V = 25 V, I = 200 A, travel speed = 300 mm/min. Arc energy is:",a:["1.0 kJ/mm","0.1 kJ/mm","10 kJ/mm","1.5 kJ/mm"],e:"(25 × 200 × 60) / (300 × 1000) = 1.0 kJ/mm."},
+{q:"Incomplete root penetration is likely when:",a:["The root gap is too small or the root face too large, or current is too low","Current is too high","The root gap is too large","Preheat is used"],e:"The arc cannot melt through to the root."},
+{q:"Burn-through is most likely caused by:",a:["Excessive heat input or a root gap that is too large","Low current","Too much preheat only","Using MMA"],e:"The weld pool collapses through the root."},
+{q:"Root concavity in TIG welding of pipe can be caused by:",a:["Excessive backing (purge) gas pressure","Low travel speed","Using filler wire","Preheat"],e:"High purge pressure pushes the root pool upwards."},
+{q:"Reheat cracking occurs:",a:["During post-weld heat treatment or high-temperature service, typically in Cr-Mo-V steels","At room temperature after welding","Only in aluminium","Only during preheating"],e:"It forms in coarse-grained HAZ regions during stress relief."},
+{q:"Austenitic stainless steel weld metal often contains a small amount of ferrite to:",a:["Reduce the risk of solidification cracking","Make it magnetic for MT","Increase corrosion","Reduce strength"],e:"Ferrite absorbs impurities that would otherwise cause hot cracking."},
+{q:"Which weld imperfection is generally most harmful under fatigue loading?",a:["Planar imperfections such as cracks and lack of fusion","Isolated rounded porosity","Slight excess weld metal","Light spatter"],e:"Sharp planar imperfections act as crack starters."},
+{q:"A weld made with damp low-hydrogen electrodes is at higher risk of:",a:["Hydrogen cracking and porosity","Lamellar tearing only","Reheat cracking only","Undercut only"],e:"Low-hydrogen electrodes must be stored and baked as specified."}
+]
+};
+
 /* ===================== UTILITIES ===================== */
 function rnd(n){ if(window.crypto&&crypto.getRandomValues){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;} return Math.floor(Math.random()*n); }
 function shuffle(arr){ for(let i=arr.length-1;i>0;i--){const j=rnd(i+1);[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 const LET = ["A","B","C","D","E"];
-const NQ = 40, SEC_PER_Q = 120, PASS = 70;
-const TITLES = {mt:"Magnetic particle testing, general and specific theory", pt:"Penetrant testing, general and specific theory", pcn:"PCN scheme and BS EN ISO 9712"};
+const NQ = 40, PASS = 70;
+const PAPERS = {g:{name:"General theory", sec:120, info:"Closed book, 2 minutes per question"}, s:{name:"Specific theory", sec:180, info:"Open book in the real exam, 3 minutes per question"}};
+const DIFFS = {m:"Medium", h:"Hard"};
+const METHOD = {mt:"Magnetic particle testing", pt:"Penetrant testing", vt:"Visual testing"};
+const CFG = {mt:{p:"g",d:"m"}, pt:{p:"g",d:"m"}, vt:{p:"g",d:"m"}};
+const POOLS = {};
+["mt","pt","vt"].forEach(k=>{
+  const P = POOLS[k] = {gm:[],sm:[],gh:[],sh:[]};
+  (BANK[k]||[]).forEach((it,i)=> P[(ORIG_SPEC[k]&&ORIG_SPEC[k].includes(i)?"s":"g")+"m"].push(it));
+  Object.keys(P).forEach(c=> P[c].push(...((EXTRA[k]&&EXTRA[k][c])||[])));
+  P.sm.push(...WELD.m); P.sh.push(...WELD.h);
+});
+function titleFor(key){ if(key==="pcn") return "PCN scheme and BS EN ISO 9712"; const c=CFG[key]; return `${METHOD[key]}: ${PAPERS[c.p].name}, ${DIFFS[c.d]}`; }
+function selHTML(key){
+  if(key==="pcn") return "";
+  const c=CFG[key];
+  const b=(attr,v,label,cur,extra="")=>`<button data-${attr}="${v}" class="${extra}" aria-pressed="${cur===v}">${label}</button>`;
+  return `<div class="sel">
+    <div class="seg"><span>Paper</span><div class="grp">${b("paper","g","General theory",c.p)}${b("paper","s","Specific theory",c.p)}</div></div>
+    <div class="seg"><span>Level</span><div class="grp">${b("diff","m","Medium",c.d)}${b("diff","h","Hard",c.d,"hard")}</div></div>
+    <span class="selinfo">${PAPERS[c.p].info}. ${POOLS[key][c.p+c.d].length} questions in this bank.</span>
+  </div>`;
+}
 
 /* ===================== QUIZ ===================== */
 const state = {};
 function newTest(key){
-  const pool = shuffle(BANK[key].slice()).slice(0, Math.min(NQ, BANK[key].length));
+  const src = key==="pcn" ? BANK.pcn : POOLS[key][CFG[key].p+CFG[key].d];
+  const pool = shuffle(src.slice()).slice(0, Math.min(NQ, src.length));
   state[key] = {
     items: pool.map(it => { const opts = shuffle(it.a.map((t,i)=>({t, ok:i===0}))); return {q:it.q, opts, c:opts.findIndex(o=>o.ok), e:it.e}; }),
-    ans: Array(pool.length).fill(null), cur:0, start:Date.now(), done:false, endAt:null, review:false
+    ans: Array(pool.length).fill(null), cur:0, start:Date.now(), done:false, endAt:null, review:false, sec: key==='pcn' ? 120 : PAPERS[CFG[key].p].sec
   };
   render(key);
 }
@@ -853,13 +1293,13 @@ function render(key){
   }
   const grid = s.items.map((q,i)=>{ let cl=""; if(s.ans[i]!==null) cl = s.ans[i]===q.c?"r":"w"; if(i===s.cur) cl+=" cur"; return `<button class="${cl}" data-go="${i}" aria-label="Question ${i+1}">${i+1}</button>`; }).join("");
   const answered = c.r + c.w;
-  p.innerHTML = `
+  p.innerHTML = selHTML(key) + `
     <div class="qbar">
-      <div class="ttl">${TITLES[key]}</div>
+      <div class="ttl">${titleFor(key)}</div>
       <span class="stat">Correct <b>${c.r}</b></span>
       <span class="stat">Wrong <b>${c.w}</b></span>
       <span class="stat">Answered <b>${answered}/${n}</b></span>
-      <span class="timer" data-timer title="Time left (2 min per question)">${fmt(n*SEC_PER_Q)}</span>
+      <span class="timer" data-timer title="Time left">${fmt(n*s.sec)}</span>
       <button class="btn" data-act="new">New random test</button>
     </div>
     <div class="qwrap">
@@ -897,12 +1337,12 @@ function renderResults(key){
       <li value="${i+1}"><b>${esc(it.q)}</b><br>
       ${s.ans[i]===null ? `<span class="ya">Not answered.</span>` : `<span class="ya">Your answer: ${esc(it.opts[s.ans[i]].t)}</span>`}<br>
       <span class="ca">Right answer: ${esc(it.opts[it.c].t)}</span><br><span style="color:var(--muted)">${esc(it.e)}</span></li>`).join("")}</ol>` : `<p style="margin-top:16px">Every answer was right.</p>`;
-  return `
-    <div class="qbar"><div class="ttl">${TITLES[key]}</div><button class="btn primary" data-act="new">New random test</button></div>
+  return selHTML(key) + `
+    <div class="qbar"><div class="ttl">${titleFor(key)}</div><button class="btn primary" data-act="new">New random test</button></div>
     <div class="results">
       <div class="big">${pct}%</div>
       <div class="verdict ${pass?"pass":"fail"}">${pass?"Pass. You reached the 70% pass mark.":"Below the 70% pass mark."}</div>
-      <p style="margin:8px 0 0;color:var(--muted)">${c.r} right, ${c.w} wrong${unanswered?`, ${unanswered} not answered`:""}, out of ${c.n}. Time used ${fmt(used)} of ${fmt(c.n*SEC_PER_Q)} allowed.</p>
+      <p style="margin:8px 0 0;color:var(--muted)">${c.r} right, ${c.w} wrong${unanswered?`, ${unanswered} not answered`:""}, out of ${c.n}. Time used ${fmt(used)} of ${fmt(c.n*s.sec)} allowed.</p>
       <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn" data-act="review">Review all questions</button></div>
       ${list}
     </div>`;
@@ -915,10 +1355,18 @@ function answer(key, i){
 }
 function go(key, i){ const s=state[key]; if(i<0||i>=s.items.length) return; s.cur=i; render(key); }
 
-["mt","pt","pcn"].forEach(key=>{
+["mt","pt","vt","pcn"].forEach(key=>{
   const p = document.getElementById("panel-"+key);
   p.addEventListener("click", e=>{
     const s = state[key];
+    const sw = e.target.closest("[data-paper],[data-diff]");
+    if(sw){
+      const field = sw.dataset.paper ? "p" : "d", val = sw.dataset.paper || sw.dataset.diff;
+      if(CFG[key][field]===val) return;
+      const unfinished = !s.done && s.ans.some(a=>a!==null);
+      if(unfinished && !confirm("Switch paper or level? Your current answers will be cleared.")) return;
+      CFG[key][field]=val; newTest(key); return;
+    }
     const o = e.target.closest("[data-opt]"); if(o){ answer(key, +o.dataset.opt); return; }
     const g = e.target.closest("[data-go]"); if(g){ go(key, +g.dataset.go); return; }
     const b = e.target.closest("[data-act]"); if(!b) return;
@@ -938,9 +1386,9 @@ function tick(){
   const key = activeTab(); const s = state[key]; if(!s) return;
   const el = document.querySelector("#panel-"+key+" [data-timer]"); if(!el) return;
   const now = s.done ? (s.endAt||Date.now()) : Date.now();
-  const left = s.items.length*SEC_PER_Q - Math.floor((now - s.start)/1000);
+  const left = s.items.length*s.sec - Math.floor((now - s.start)/1000);
   el.textContent = fmt(left); el.classList.toggle("late", left<0);
-  el.title = left<0 ? "Time allowance exceeded" : "Time left (2 min per question)";
+  el.title = left<0 ? "Time allowance exceeded" : `Time left (${s.sec/60} min per question)`;
 }
 setInterval(tick, 1000);
 
@@ -1170,7 +1618,7 @@ async function sha256(text){
     if(ok){
       document.body.classList.remove("locked");
       pw.value="";
-      ["mt","pt","pcn"].forEach(k=>{ if(state[k]) state[k].start=Date.now(); }); // timers start on unlock
+      ["mt","pt","vt","pcn"].forEach(k=>{ if(state[k]) state[k].start=Date.now(); }); // timers start on unlock
       tick();
       return;
     }
