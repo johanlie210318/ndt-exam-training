@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light only">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NDT Level 2 exam trainer – MT, PT and PCN/ISO 9712</title>
+<title>NDT Level 2 exam trainer – MT, PT, VT, PCN and ASNT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#E9EBE8; --surface:#F8F9F7; --ink:#1D2124; --muted:#596166; --line:#C9CEC9;
-  --pt:#B3122E; --mt:#1F3A5F; --pcn:#6E5B0E; --vt:#0E6B70;
+  --pt:#B3122E; --mt:#1F3A5F; --pcn:#6E5B0E; --vt:#0E6B70; --asnt:#6B3FA0;
   --ok:#1D7446; --okbg:#E1F1E7; --bad:#B3122E; --badbg:#F8E2E5;
   --accent:var(--mt);
   color-scheme:light;
@@ -37,7 +37,7 @@ nav.tabs .sep{width:1px;background:var(--line);margin:10px 6px}
 main{max-width:1120px;margin:0 auto;padding:22px 20px 60px}
 .panel{display:none}
 .panel.active{display:block}
-[data-k-acc="mt"]{--accent:var(--mt)} [data-k-acc="pt"]{--accent:var(--pt)} [data-k-acc="pcn"]{--accent:var(--pcn)} [data-k-acc="vt"]{--accent:var(--vt)}
+[data-k-acc="mt"]{--accent:var(--mt)} [data-k-acc="pt"]{--accent:var(--pt)} [data-k-acc="pcn"]{--accent:var(--pcn)} [data-k-acc="vt"]{--accent:var(--vt)} [data-k-acc="asnt"]{--accent:var(--asnt)}
 
 /* ---------- quiz ---------- */
 .sel{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:16px}
@@ -187,11 +187,12 @@ body.locked .gate{display:grid}
 <header class="top">
   <div class="brand">
     <h1>NDT Level 2 exam trainer</h1>
-    <p>Magnetic particle, penetrant and visual testing to PCN and BS EN ISO 9712. Choose the General or Specific theory paper and a Medium or Hard level. Each test draws 40 questions at random and shuffles the answers. Pass mark is 70%.</p>
+    <p>Magnetic particle, penetrant and visual testing to PCN and BS EN ISO 9712, plus liquid penetrant to ASNT SNT-TC-1A. Choose the General or Specific theory paper and a Medium or Hard level. Each test draws 40 questions at random and shuffles the answers. Pass mark is 70%.</p>
   </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" data-tab="mt" style="--tabc:var(--mt)" aria-selected="true"><span class="sw" style="background:var(--mt)"></span>MT theory</button>
     <button role="tab" data-tab="pt" style="--tabc:var(--pt)" aria-selected="false"><span class="sw" style="background:var(--pt)"></span>PT theory</button>
+    <button role="tab" data-tab="asnt" style="--tabc:var(--asnt)" aria-selected="false"><span class="sw" style="background:var(--asnt)"></span>PT · ASNT</button>
     <button role="tab" data-tab="vt" style="--tabc:var(--vt)" aria-selected="false"><span class="sw" style="background:var(--vt)"></span>VT theory</button>
     <button role="tab" data-tab="pcn" style="--tabc:var(--pcn)" aria-selected="false"><span class="sw" style="background:var(--pcn)"></span>PCN and ISO 9712</button>
     <span class="sep" aria-hidden="true"></span>
@@ -203,6 +204,7 @@ body.locked .gate{display:grid}
 <main>
   <section class="panel active" id="panel-mt" data-k-acc="mt" role="tabpanel"></section>
   <section class="panel" id="panel-pt" data-k-acc="pt" role="tabpanel"></section>
+  <section class="panel" id="panel-asnt" data-k-acc="asnt" role="tabpanel"></section>
   <section class="panel" id="panel-vt" data-k-acc="vt" role="tabpanel"></section>
   <section class="panel" id="panel-pcn" data-k-acc="pcn" role="tabpanel"></section>
 
@@ -1233,6 +1235,185 @@ h: [
 ]
 };
 
+
+/* ===================== ASNT LIQUID PENETRANT (SNT-TC-1A) =====================
+   gm = General Medium, sm = Specific Medium, gh = General Hard, sh = Specific Hard.
+   Specific questions use ASME Section V Article 6, ASME VIII Div. 1 Appendix 8, SE-165 / ASTM E165, ASTM E1417 and SNT-TC-1A. */
+const ASNT = {
+gm: [
+{q:"Liquid penetrant testing works mainly because of:",a:["Capillary action drawing penetrant into surface openings","Magnetic flux leakage at the discontinuity","Reflection of sound from the discontinuity","Absorption of radiation by the discontinuity"],e:"Penetrant enters open discontinuities by capillary action, and the developer draws it back out."},
+{q:"In ASTM E165 (ASME SE-165), a Type I penetrant is:",a:["Fluorescent","Visible (colour contrast)","Water-washable","Post-emulsifiable"],e:"Type I is fluorescent, Type II is visible (usually red dye)."},
+{q:"In ASTM E165, a Type II penetrant is:",a:["Visible (colour contrast)","Fluorescent","Solvent-removable","Dry powder"],e:"Type II penetrants are viewed under white light."},
+{q:"In ASTM E165, Method A refers to penetrant that is:",a:["Water-washable","Post-emulsifiable, lipophilic","Solvent-removable","Post-emulsifiable, hydrophilic"],e:"Method A has a built-in emulsifier and is rinsed off with water."},
+{q:"In ASTM E165, Method B refers to penetrant that is:",a:["Post-emulsifiable, lipophilic","Water-washable","Solvent-removable","Post-emulsifiable, hydrophilic"],e:"Method B uses an oil-based (lipophilic) emulsifier applied after the dwell."},
+{q:"In ASTM E165, Method C refers to penetrant that is:",a:["Solvent-removable","Water-washable","Post-emulsifiable, lipophilic","Post-emulsifiable, hydrophilic"],e:"Method C excess penetrant is removed by wiping with solvent-dampened cloths."},
+{q:"In ASTM E165, Method D refers to penetrant that is:",a:["Post-emulsifiable, hydrophilic","Post-emulsifiable, lipophilic","Water-washable","Solvent-removable"],e:"Method D uses a water-based (hydrophilic) remover, normally after a water prerinse."},
+{q:"Developer Form a is:",a:["Dry powder","Water-soluble","Water-suspendable","Nonaqueous for Type II"],e:"Forms: a dry, b water-soluble, c water-suspendable, d nonaqueous for Type I, e nonaqueous for Type II, f specific application."},
+{q:"Developer Form b is:",a:["Water-soluble","Dry powder","Water-suspendable","Nonaqueous for Type I"],e:"Water-soluble developer dissolves in water and is applied to the wet part."},
+{q:"Developer Form c is:",a:["Water-suspendable","Water-soluble","Dry powder","Specific application"],e:"Water-suspendable developer is a powder kept in suspension in water."},
+{q:"Developer Form e is:",a:["Nonaqueous, for Type II (visible) penetrant","Nonaqueous, for Type I (fluorescent) penetrant","Dry powder","Water-soluble"],e:"Form d is the nonaqueous developer for Type I; Form e is for Type II."},
+{q:"Fluorescent (Type I) penetrant sensitivity is classified by levels:",a:["1/2, 1, 2, 3 and 4","A, B, C and D","1, 2 and 3 only","Low and high only"],e:"Levels 1/2 (ultralow) up to 4 (ultrahigh), as qualified to SAE AMS 2644."},
+{q:"Which fluorescent penetrant sensitivity level is the most sensitive?",a:["Level 4","Level 1/2","Level 1","Level 2"],e:"Level 4 is ultrahigh sensitivity; Level 1/2 is ultralow."},
+{q:"Penetrant testing can only detect discontinuities that are:",a:["Open to the surface","Below the surface","Internal to the part","Parallel to the surface and buried"],e:"The penetrant must be able to enter the opening."},
+{q:"Penetrant testing is generally unsuitable for:",a:["Porous materials","Austenitic stainless steel","Aluminium castings","Titanium forgings"],e:"Porous surfaces absorb penetrant everywhere and give a heavy background."},
+{q:"Dwell time is:",a:["The time the penetrant remains on the surface before excess removal","The time between developer application and inspection","The time to dry the part after cleaning","The lamp warm-up time"],e:"Dwell lets the penetrant enter discontinuities."},
+{q:"The developer:",a:["Draws penetrant out of discontinuities and gives a contrasting background","Removes excess penetrant","Cleans the part before testing","Makes penetrant enter faster"],e:"It acts like blotting paper and spreads the indication so it can be seen."},
+{q:"Nonaqueous developer should be applied as:",a:["A thin, even coat","A thick coat to hide background","A paste brushed into the weld","Several heavy coats"],e:"A heavy coat can mask fine indications."},
+{q:"UV-A (black light) used for fluorescent inspection lies in the range of about:",a:["320 to 400 nm, peaking near 365 nm","200 to 280 nm","500 to 600 nm","700 to 900 nm"],e:"UV-A excites the fluorescent dye, which then glows yellow-green."},
+{q:"Under UV-A, fluorescent penetrant indications glow:",a:["Yellow-green","Red","Blue-violet","White"],e:"The human eye is most sensitive to yellow-green light, giving high contrast."},
+{q:"During fluorescent inspection, the inspector should not wear:",a:["Photochromic or tinted lenses","Clear prescription glasses","Nitrile gloves","Safety shoes"],e:"Photochromic lenses darken under UV and reduce visibility of indications."},
+{q:"The unit commonly used in US codes for white light intensity is the:",a:["Footcandle (fc)","Microwatt per square centimetre","Gauss","Candela"],e:"1 fc ≈ 10.76 lx. UV-A intensity is given in µW/cm²."},
+{q:"UV-A intensity is measured in:",a:["µW/cm²","Footcandles","Lux","Gauss"],e:"A black light (UV-A) radiometer reads µW/cm²."},
+{q:"The main purpose of pre-cleaning is to:",a:["Remove contaminants that could block discontinuities or cause false indications","Open discontinuities by peening","Warm the part","Prepare a base for the developer"],e:"Oil, grease, paint, scale and water stop penetrant from entering."},
+{q:"Grinding, shot blasting or machining a soft metal before PT can:",a:["Smear metal over discontinuity openings","Improve sensitivity","Remove the need for cleaning","Make indications larger"],e:"Smeared metal can be removed by etching, followed by neutralising and drying."},
+{q:"A water-washable (Method A) penetrant is well suited to:",a:["Rough surfaces and large numbers of parts","Shallow, wide discontinuities where over-washing is a risk","Spot checks with no water available","Ultrahigh sensitivity on polished parts"],e:"It rinses easily from rough surfaces, but can be over-washed from shallow discontinuities."},
+{q:"The main disadvantage of water-washable penetrant is:",a:["It can be over-washed out of shallow or wide discontinuities","It needs a separate emulsifier","It cannot be used with fluorescent dye","It requires solvent removal"],e:"Its built-in emulsifier makes all the penetrant washable, including in the discontinuity."},
+{q:"Post-emulsifiable penetrants are chosen mainly because they:",a:["Allow controlled removal and resist over-washing","Need no water","Are cheaper and faster","Work on porous materials"],e:"Penetrant inside the discontinuity is not emulsified if emulsification time is controlled."},
+{q:"Solvent-removable (Method C) penetrant is most practical for:",a:["Spot checks and field work without water","High-volume production lines","Very rough castings","Porous parts"],e:"Aerosol kits need only cloths and solvent."},
+{q:"Excess solvent-removable penetrant should be removed by:",a:["Wiping with a dry lint-free cloth, then a cloth lightly dampened with solvent","Spraying solvent directly on the surface","Flooding with water","Wire brushing"],e:"Flushing with solvent can dissolve penetrant out of discontinuities."},
+{q:"A lipophilic emulsifier is:",a:["Oil-based and applied directly to the penetrant without a prerinse","Water-based and applied after a prerinse","A type of developer","A solvent cleaner"],e:"Its contact time is critical; too long removes penetrant from discontinuities."},
+{q:"A hydrophilic remover is:",a:["Water-based, detergent-like and usually applied after a prerinse","Oil-based and applied without a prerinse","Applied before the penetrant","A dry powder"],e:"The prerinse removes most surface penetrant first."},
+{q:"An indication caused by lint or a fingerprint is a:",a:["False indication","Relevant indication","Non-relevant indication","Linear indication"],e:"False indications are not caused by discontinuities at all."},
+{q:"An indication caused by a press fit, thread root or keyway is usually:",a:["Non-relevant","False","Relevant","Rounded only"],e:"Non-relevant indications are real but come from design geometry."},
+{q:"A relevant indication is one caused by:",a:["A discontinuity","Poor cleaning","Part geometry","Excess developer"],e:"Relevant indications must be evaluated against the acceptance criteria."},
+{q:"A crack typically produces a penetrant indication that is:",a:["A continuous or broken sharp line","A round dot","A uniform stain","Invisible under white light"],e:"Cracks are tight and linear."},
+{q:"Surface porosity typically produces indications that are:",a:["Rounded, often in groups","Long straight lines","Only visible with Type I","Along the weld toe only"],e:"Pores are rounded openings."},
+{q:"An indication that grows and spreads strongly during development usually means:",a:["A larger volume of penetrant in the discontinuity","A false indication","Too little developer","Over-removal"],e:"Watching how an indication forms helps judge its nature and size."},
+{q:"Good penetrant should have:",a:["Good wetting ability (low contact angle)","A contact angle above 90°","High volatility","High viscosity"],e:"Wetting decides whether penetrant can enter fine openings."},
+{q:"Viscosity of a penetrant mainly affects:",a:["How fast it penetrates","Whether it can penetrate at all","Its colour","Its fluorescence"],e:"High viscosity slows penetration; wetting decides whether it enters."},
+{q:"Penetrant materials used on nickel alloys, austenitic stainless steels and titanium are controlled for:",a:["Sulphur and halogen content","Magnetic properties","Colour only","Flash point only"],e:"Sulphur and halogens can cause embrittlement or stress corrosion in these alloys."},
+{q:"Post-cleaning after PT is required because residues may:",a:["Cause corrosion or interfere with later processes","Make the part magnetic","Strengthen the coating","Hide all future discontinuities"],e:"Remove penetrant and developer once the examination is complete."},
+{q:"Compared with visible dye, fluorescent penetrant is generally:",a:["More sensitive","Less sensitive","Usable only on ferrous metals","Unable to use dry developer"],e:"Glowing indications in a darkened area give high contrast."},
+{q:"Low part temperature mainly:",a:["Slows penetration because viscosity rises","Speeds up penetration","Increases fluorescence","Has no effect"],e:"Cold penetrant is thicker and enters more slowly."},
+{q:"High part temperature mainly risks:",a:["Penetrant drying out on the surface or in discontinuities","Penetrant becoming thicker","Magnetising the part","Developer fluorescing"],e:"Volatile components evaporate and dried penetrant will not bleed out."},
+{q:"If penetrant begins to dry during the dwell time, the operator should:",a:["Reapply penetrant to keep the surface wet","Remove it and apply developer","Heat the part","Ignore it"],e:"Penetrant must stay wet throughout the dwell."},
+{q:"The filter on a UV-A lamp is used to:",a:["Pass UV-A while blocking most visible light and harmful shorter UV","Increase visible light output","Convert UV-A into white light","Measure intensity"],e:"A cracked or missing filter lets harmful UV and visible light through."},
+{q:"Penetrant, emulsifier and developer from different families should:",a:["Not be mixed unless qualified together as a system","Always be mixed for best results","Be mixed only for fluorescent methods","Be mixed if colours match"],e:"Penetrant products are qualified as families."},
+{q:"Dry powder developer is mainly used with:",a:["Fluorescent penetrants","Visible dye penetrants","Magnetic particles","Solvent cleaners"],e:"Dry powder gives poor contrast for red dye."},
+{q:"After rinsing, aqueous (Form b or c) developers are applied:",a:["To the wet part, which is then dried","Only to a fully dry part","Before the penetrant","After inspection"],e:"Drying after application forms the developer film."}
+],
+sm: [
+{q:"Which ASME Section V article covers liquid penetrant examination?",a:["Article 6","Article 7","Article 9","Article 2"],e:"Article 6 is liquid penetrant; Article 7 magnetic particle; Article 9 visual; Article 2 radiography."},
+{q:"ASME SE-165 is:",a:["The ASME adoption of ASTM E165, standard practice for liquid penetrant testing","An acceptance standard for welds","A personnel certification standard","A magnetic particle standard"],e:"The SE prefix marks an ASTM standard adopted into ASME Section V."},
+{q:"The standard temperature range for liquid penetrant examination in ASME V Article 6 is:",a:["40 °F to 125 °F (5 °C to 52 °C)","32 °F to 212 °F (0 °C to 100 °C)","60 °F to 90 °F (16 °C to 32 °C)","50 °F to 150 °F (10 °C to 65 °C)"],e:"Outside this range, the procedure must be qualified at the temperature used."},
+{q:"When examining outside the standard temperature range, ASME V requires the procedure to be qualified using:",a:["A quick comparator block (aluminium, split, with cracks)","A pie gauge","A step wedge","An IIW block"],e:"Results at the non-standard temperature are compared with results within the standard range."},
+{q:"For welds in steel, the minimum penetrant dwell time in ASME V Table T-672 is:",a:["5 minutes","1 minute","30 minutes","60 minutes"],e:"Table T-672 gives a 5-minute minimum for castings and welds in common metals."},
+{q:"The minimum developing time in ASME V Table T-672 is:",a:["10 minutes","2 minutes","30 minutes","60 minutes"],e:"Final interpretation is made from 10 to 60 minutes after the developer has dried."},
+{q:"Under ASME V, final interpretation is made:",a:["Not less than 10 minutes and not more than 60 minutes after developing","Immediately after the developer is applied","Between 1 and 5 minutes after developing","Any time within 4 hours"],e:"Indications can be observed during development, but final interpretation is within 10–60 minutes."},
+{q:"Under ASME V, the area to be cleaned and dried before examination includes the examination surface and:",a:["At least 1 in (25 mm) of adjacent surface","At least 1/4 in (6 mm) of adjacent surface","At least 6 in (150 mm) of adjacent surface","Only the weld cap"],e:"This prevents contamination from bleeding into the examination area."},
+{q:"After solvent removal under ASME V, flushing the surface with solvent before developing is:",a:["Prohibited","Recommended","Required","Allowed only for Type I"],e:"Flushing can wash penetrant out of discontinuities."},
+{q:"Under ASME V, nonaqueous developer shall be applied:",a:["Only by spraying, unless safety or restricted access prevents it","Only by brushing","Only by dipping","By flooding"],e:"Where spraying is impractical, the code permits application by dauber."},
+{q:"Under ASME V, the water used to rinse water-washable penetrant shall not exceed:",a:["50 psi (350 kPa) and 110 °F (43 °C)","100 psi and 150 °F","20 psi and 60 °F","There are no limits"],e:"High pressure and hot water can wash penetrant out of discontinuities."},
+{q:"For visible (colour contrast) examination, ASME V requires a minimum light intensity at the surface of:",a:["100 fc (1076 lx)","20 fc (215 lx)","2 fc (21.5 lx)","1000 fc"],e:"This is the white-light minimum at the examination surface."},
+{q:"For fluorescent examination, ASME V requires a UV-A intensity at the surface of at least:",a:["1000 µW/cm²","100 µW/cm²","500 µW/cm²","10 000 µW/cm²"],e:"Measured with a calibrated black light meter."},
+{q:"For fluorescent examination, ASME V limits ambient visible light in the darkened area to:",a:["2 fc (21.5 lx) maximum","20 fc maximum","100 fc maximum","No limit"],e:"Low ambient light keeps the contrast of fluorescent indications high."},
+{q:"Under ASME V, a black light must warm up for at least:",a:["5 minutes before use","30 seconds","15 minutes","1 hour"],e:"Output is not stable until the lamp has warmed up."},
+{q:"Under ASME V, before fluorescent examination the examiner must be in the darkened area for at least:",a:["5 minutes to adapt their eyes","30 seconds","20 minutes","1 hour"],e:"Dark adaptation improves sensitivity to faint indications."},
+{q:"Under ASME V, black light intensity must be measured:",a:["Before use, whenever the power source is interrupted or changed, and at completion of the examination","Only once a year","Only when indications are found","Only by the manufacturer"],e:"These checks show the light stayed adequate throughout the examination."},
+{q:"Under ASME VIII Div. 1 Appendix 8, an indication is considered relevant only if its major dimension is greater than:",a:["1/16 in (1.5 mm)","1/32 in (0.8 mm)","1/8 in (3 mm)","3/16 in (5 mm)"],e:"Smaller indications are not considered relevant."},
+{q:"Under ASME VIII Appendix 8, a linear indication is one whose length is:",a:["Greater than three times its width","Equal to its width","Less than twice its width","Greater than 1/16 in"],e:"Rounded indications have a length of three times the width or less."},
+{q:"Under ASME VIII Appendix 8, relevant linear indications are:",a:["Unacceptable","Acceptable up to 3/16 in","Acceptable up to 1/4 in","Acceptable if isolated"],e:"Any relevant linear indication is rejected."},
+{q:"Under ASME VIII Appendix 8, relevant rounded indications are unacceptable when greater than:",a:["3/16 in (5 mm)","1/16 in (1.5 mm)","1/4 in (6 mm)","1/2 in (13 mm)"],e:"Rounded indications of 3/16 in or less are acceptable, subject to the in-line rule."},
+{q:"Under ASME VIII Appendix 8, a group of relevant rounded indications is rejected when there are:",a:["Four or more in a line separated by 1/16 in or less edge to edge","Two or more anywhere in the weld","Three in any 6 in of weld","Ten in any square inch"],e:"Aligned rounded indications may represent a linear discontinuity."},
+{q:"Which ASTM standard is commonly specified for penetrant inspection in aerospace?",a:["ASTM E1417","ASTM E709","ASTM E94","ASTM E164"],e:"E1417 adds tighter process controls; E709 is MT, E94 is RT, E164 is UT of welds."},
+{q:"ASTM E433 provides:",a:["Reference photographs for liquid penetrant indications","Penetrant classification","UV lamp specifications","Acceptance levels for welds"],e:"E433 helps classify indication types."},
+{q:"ASTM E1316 provides:",a:["Standard terminology for NDT","Penetrant sensitivity levels","Weld acceptance criteria","Personnel certification rules"],e:"Section G of E1316 covers penetrant terms."},
+{q:"SNT-TC-1A is:",a:["An ASNT recommended practice for employers to qualify and certify NDT personnel","A mandatory national law","An ASME acceptance standard","An ASTM penetrant product specification"],e:"The employer writes its own written practice based on SNT-TC-1A."},
+{q:"Under SNT-TC-1A, who certifies NDT personnel?",a:["The employer","ASNT","The customer","The penetrant manufacturer"],e:"Certification is based on the employer’s written practice."},
+{q:"Under SNT-TC-1A, the minimum number of questions in the Level II PT general examination is:",a:["40","20","30","60"],e:"PT Level I and II general exams use a minimum of 40 questions."},
+{q:"Under SNT-TC-1A, the minimum number of questions in the Level II PT specific examination is:",a:["20","40","10","35"],e:"Specific exams cover the employer’s equipment, procedures, codes and specifications."},
+{q:"Under SNT-TC-1A, a Level II candidate must achieve at least:",a:["70% on each examination and 80% composite","70% composite only","80% on each examination","60% on each and 70% composite"],e:"Each of general, specific and practical needs 70%, and the average needs 80%."},
+{q:"Under SNT-TC-1A, the practical examination includes at least:",a:["10 different checkpoints","3 checkpoints","25 checkpoints","1 checkpoint per specimen"],e:"Checkpoints test the candidate’s understanding and ability to apply the procedure."},
+{q:"Under SNT-TC-1A, the maximum recertification interval for Level I and II is:",a:["5 years","2 years","3 years","10 years"],e:"The written practice may set a shorter interval."},
+{q:"Under SNT-TC-1A, near-vision acuity must be checked:",a:["At least annually","Every 5 years","Only at initial certification","Every 3 years"],e:"The test is Jaeger J-1 or equivalent at not less than 12 in (30.5 cm)."},
+{q:"Under SNT-TC-1A, colour contrast differentiation must be demonstrated:",a:["For the colours or shades used in the method, as determined by the employer","Only for UT","Never for PT","Only for Level III"],e:"PT inspectors must distinguish red dye against white developer and yellow-green fluorescence."},
+{q:"Under SNT-TC-1A, which task is a Level II responsibility?",a:["Interpreting and evaluating results against codes, standards and specifications","Approving the employer’s written practice","Establishing techniques and procedures as the sole authority","Certifying Level III personnel"],e:"Level II can also set up equipment, prepare written instructions and report results."},
+{q:"Under SNT-TC-1A, a Level I individual:",a:["Performs specific tests under written instructions and Level II or III supervision","Interprets and accepts results independently","Writes procedures","Trains Level II personnel"],e:"Level I works to written instructions."},
+{q:"How does ASNT central certification (ACCP or ASNT 9712) differ from SNT-TC-1A?",a:["ASNT itself examines and certifies, rather than the employer","It requires no examinations","It is only for Level III","It is issued by ASME"],e:"SNT-TC-1A is employer-based; central certification is portable between employers."},
+{q:"Under ASME VIII Appendix 8, which personnel standard is referenced for examiners?",a:["The employer’s written practice, using SNT-TC-1A as a guide","ISO 9712 only","AWS QC1","EN 473 only"],e:"The code accepts personnel qualified to the manufacturer’s written practice."}
+],
+gh: [
+{q:"Capillary rise in a narrow opening is:",a:["Inversely proportional to the opening radius","Directly proportional to the radius","Independent of the radius","Proportional to the radius squared"],e:"h = 2γ cos θ / (ρ g r)."},
+{q:"From h = 2γ cos θ / (ρ g r), capillary rise increases when:",a:["Surface tension is higher and contact angle lower","Contact angle approaches 90°","Density increases","The opening is wider"],e:"Good wetting (small θ) and adequate surface tension drive capillary action."},
+{q:"A liquid with a contact angle of 120° on a metal surface will:",a:["Not wet the surface and will be pushed out of a capillary","Wet the surface very well","Make an ideal penetrant","Fluoresce"],e:"Contact angles above 90° mean poor wetting."},
+{q:"With a lipophilic emulsifier, too long an emulsification time causes:",a:["Over-removal of penetrant from discontinuities","Heavy background","Better sensitivity","No effect"],e:"The emulsifier keeps diffusing into the penetrant, including in discontinuities."},
+{q:"With a lipophilic emulsifier, too short an emulsification time causes:",a:["Excessive background","Over-removal","Loss of all indications","Faster development"],e:"Unemulsified penetrant stays on the surface."},
+{q:"The concentration of a hydrophilic remover in use is typically checked with a:",a:["Refractometer","Black light meter","Hydrometer for dry powder","Gaussmeter"],e:"Concentration controls how aggressively penetrant is removed."},
+{q:"The concentration of a water-suspendable developer bath is typically checked with a:",a:["Hydrometer","Refractometer for emulsifier","Luxmeter","Thermocouple only"],e:"Specific gravity relates to powder concentration."},
+{q:"A daily system performance check on a fluorescent line often uses:",a:["A PSM-5 (TAM) panel with five star cracks","An IIW block","A pie gauge","A step wedge"],e:"Comparing the panel’s indications with a record shows if the system has degraded."},
+{q:"On a known-defect panel the cracks are faint and the background very clean. The most likely cause is:",a:["Over-removal","Under-removal","Developer too thin","Dwell too long"],e:"Aggressive removal takes penetrant out of the cracks."},
+{q:"On a known-defect panel there is heavy background everywhere. The most likely cause is:",a:["Under-removal of excess penetrant","Over-removal","No developer applied","Dwell too short"],e:"Residual surface penetrant stains the developer."},
+{q:"Fluorescent brightness of in-use penetrant is checked by:",a:["Comparing it against an unused reference sample of the same batch","Measuring the UV lamp","Weighing the penetrant","Checking the flash point"],e:"Contamination and UV/heat exposure can reduce brightness."},
+{q:"Water contamination of a water-washable penetrant beyond its tolerance can cause:",a:["Gelling or separation and reduced performance","Higher sensitivity","Better washability","Increased fluorescence"],e:"Water tolerance is a controlled property of Method A penetrants."},
+{q:"Dry developer contaminated with fluorescent penetrant will:",a:["Show fluorescent specks and cause false indications","Improve sensitivity","Have no effect","Become water-soluble"],e:"Developer is checked under UV-A for contamination."},
+{q:"Why should a fluorescent test not follow a visible dye test on the same area?",a:["Red dye residues can quench fluorescence and block penetration","Fluorescent penetrant reacts with steel","It is always faster","Visible dye improves fluorescence"],e:"Use the more sensitive technique first if both are needed."},
+{q:"Prolonged exposure of fluorescent penetrant to UV light or heat causes:",a:["Fading of fluorescent brightness","Greater sensitivity","Conversion to visible dye","Lower viscosity only"],e:"Dyes degrade with heat and UV."},
+{q:"After acid etching to reopen smeared discontinuities, the part must be:",a:["Neutralised, rinsed and dried thoroughly","Tested immediately while wet","Coated with developer first","Shot blasted"],e:"Acid residue can reduce fluorescence and attack the metal."},
+{q:"Indications look blurred and fine cracks are missing on a known-defect panel. A likely cause is:",a:["Developer applied too thickly","Developer too thin","Light too bright","Dwell too long"],e:"A heavy developer layer masks fine indications."},
+{q:"An indication is wiped with a solvent swab and reappears after re-developing. This suggests:",a:["Penetrant retained in a real discontinuity","A false indication from lint","Over-removal","A non-relevant indication"],e:"A reservoir of penetrant bleeds out again."},
+{q:"Best choice for very fine, tight fatigue cracks on a smooth machined part:",a:["Fluorescent post-emulsifiable penetrant","Visible dye water-washable","Visible dye with dry developer","Any visible dye technique"],e:"High-sensitivity fluorescent with controlled removal."},
+{q:"Best choice for rough castings in a production line with water available:",a:["Fluorescent water-washable penetrant","Solvent-removable aerosols","Lipophilic post-emulsifiable","PT cannot be used on castings"],e:"Water-washable penetrant rinses easily from rough surfaces."},
+{q:"A UV-A lamp is moved from 15 in to 30 in from the surface. The intensity becomes roughly:",a:["One quarter","One half","Double","Unchanged"],e:"Inverse square law: double the distance gives a quarter."},
+{q:"A UV-A reading is 2400 µW/cm² at 15 in. At 30 in it would be about:",a:["600 µW/cm²","1200 µW/cm²","4800 µW/cm²","2400 µW/cm²"],e:"2400 / 2² = 600, below the 1000 µW/cm² minimum."},
+{q:"A white light reads 400 fc at 1 ft. At 2 ft it reads about:",a:["100 fc","200 fc","800 fc","400 fc"],e:"Inverse square law."},
+{q:"How many lux is 100 fc approximately?",a:["1076 lx","100 lx","538 lx","10 000 lx"],e:"1 fc ≈ 10.76 lx."},
+{q:"2 fc is approximately how many lux?",a:["21.5 lx","2 lx","200 lx","0.2 lx"],e:"2 × 10.76 ≈ 21.5 lx."},
+{q:"Why are solvent removers for nickel alloys controlled for sulphur?",a:["Sulphur can cause embrittlement at high temperature","It changes the penetrant colour","It reduces dwell time","It increases viscosity"],e:"Residues left on nickel alloys before heating are a risk."},
+{q:"Penetrant for liquid oxygen system components must be:",a:["LOX-compatible","Any standard product","Visible dye only","Water-washable only"],e:"Some residues react violently with oxygen."},
+{q:"For leak testing with penetrant, penetrant and developer are applied:",a:["On opposite sides of the wall","On the same side","Only inside","Mixed together"],e:"Penetrant passing through a leak appears in the developer on the other side."},
+{q:"An indication keeps growing during development. To size it reliably you should:",a:["Assess its size soon after it forms","Wait as long as possible","Measure it after post-cleaning","Ignore its width"],e:"Bleeding spreads indications, so late measurements overstate size."},
+{q:"Drying with hot air at a high temperature for a long time can:",a:["Dry penetrant in discontinuities so it will not bleed out","Improve indications","Cause over-removal","Have no effect"],e:"Control drying temperature and time."},
+{q:"Why are lipophilic post-emulsifiable systems less suited to rough surfaces?",a:["The emulsifier cannot act evenly in the roughness, leaving background","They are too easily removed from cracks","They do not fluoresce","They need no water"],e:"Water-washable penetrant is easier on rough surfaces."},
+{q:"Which statement about viscosity and penetration is correct?",a:["Viscosity affects the speed of penetration, not whether it happens","High viscosity always gives better sensitivity","Viscosity has no effect on dwell","Low viscosity prevents penetration"],e:"Wetting governs whether penetration occurs."},
+{q:"A cold aerosol can sprays unevenly. The correct action is:",a:["Let it warm naturally to room temperature","Heat it with a torch","Put it in water above 50 °C","Use it anyway"],e:"Never heat aerosols directly."},
+{q:"A shallow, wide discontinuity is tested with water-washable penetrant. The main risk is:",a:["Over-washing the penetrant out of the discontinuity","Too much background","Excess sensitivity","Developer will not stick"],e:"Post-emulsifiable penetrants protect such discontinuities better."},
+{q:"Which change most lengthens the time needed for penetration?",a:["Lower part temperature, which raises viscosity","A smaller opening","A thinner developer","A brighter UV lamp"],e:"Cold penetrant is more viscous."},
+{q:"Developer applied unevenly in patches may cause:",a:["Inconsistent sensitivity, with fine indications missed in thick areas","Higher sensitivity everywhere","Over-removal","Faster dwell"],e:"A uniform thin coat gives consistent results."},
+{q:"A bright red line follows a machined shoulder on a shaft. It is most likely:",a:["Non-relevant, caused by geometry","A crack","A false indication from lint","Porosity"],e:"Confirm by examining the geometry; re-test or use another method if in doubt."},
+{q:"Fluorescent indications look faint. UV-A reads 1500 µW/cm² but ambient light is 6 fc. The most likely cause is:",a:["Ambient light too high","UV-A too low","Penetrant too sensitive","Developer too thin"],e:"Ambient light must be 2 fc or less."},
+{q:"Why is a UV-A lamp with a cracked filter taken out of service?",a:["It can emit harmful UV and excess visible light","It becomes too dim to measure","It only affects colour","It overheats the penetrant"],e:"Filters protect the inspector and keep the area dark."},
+{q:"Which property most reduces the risk of penetrant drying during a long dwell?",a:["Low volatility","High volatility","Bright colour","High flash point alone"],e:"Volatile penetrants evaporate."},
+{q:"Indications appear under white light with a dual-purpose penetrant but are much brighter under UV-A. This shows:",a:["Fluorescent viewing gives higher sensitivity","The indications are false","The developer is too thin","The light meter is faulty"],e:"Dual-purpose systems are more sensitive under UV-A."},
+{q:"Why can't PT find a crack that is filled with oxide or corrosion product?",a:["The opening is blocked so penetrant cannot enter","PT only detects porosity","Oxides are magnetic","Developer cannot reach it"],e:"The discontinuity must be clean and open."}
+],
+sh: [
+{q:"Under ASME VIII Appendix 8, a linear indication 1/8 in long and 1/64 in wide is:",a:["Rejected: relevant linear indication","Accepted: under 3/16 in","Not relevant","Accepted if isolated"],e:"It is over 1/16 in (relevant) and longer than 3× its width (linear). Relevant linear indications are unacceptable."},
+{q:"Under ASME VIII Appendix 8, a single rounded indication 1/8 in in diameter is:",a:["Accepted: rounded and not greater than 3/16 in","Rejected: relevant","Not relevant","Rejected: over 1/16 in"],e:"It is relevant but within the 3/16 in limit, provided there are not four or more in line."},
+{q:"Under ASME VIII Appendix 8, a single rounded indication 1/4 in in diameter is:",a:["Rejected: greater than 3/16 in","Accepted","Not relevant","Accepted at Level II discretion"],e:"1/4 in = 0.25 in, which exceeds 0.1875 in."},
+{q:"Under ASME VIII Appendix 8, an indication 1/32 in long is:",a:["Not relevant (not greater than 1/16 in)","Rejected","Rounded and accepted","Linear and rejected"],e:"Only indications greater than 1/16 in are relevant."},
+{q:"An indication is exactly 1/16 in long. Under ASME VIII Appendix 8 it is:",a:["Not relevant, because it must be greater than 1/16 in","Relevant and rejected","Relevant and accepted","Linear by definition"],e:"The rule is 'greater than' 1/16 in."},
+{q:"Four relevant rounded indications lie in a line, 1/32 in apart edge to edge. Under ASME VIII Appendix 8 they are:",a:["Rejected","Accepted if each is under 3/16 in","Not relevant","Accepted if under 1/4 in total"],e:"Four or more in line separated by 1/16 in or less are unacceptable."},
+{q:"Three relevant rounded indications, each 1/8 in, lie in a line 1/32 in apart. Under ASME VIII Appendix 8 they are:",a:["Accepted: fewer than four in line and each within 3/16 in","Rejected","Not relevant","Rejected as linear"],e:"The in-line rule needs four or more."},
+{q:"Four relevant rounded indications lie in a line, 1/8 in apart edge to edge. Under ASME VIII Appendix 8 they are:",a:["Accepted if each is within 3/16 in","Rejected","Not relevant","Rejected as linear"],e:"The spacing is more than 1/16 in, so the in-line rule does not apply."},
+{q:"An indication measures 0.20 in × 0.10 in. Under ASME VIII Appendix 8 it is:",a:["Rounded and rejected (greater than 3/16 in)","Linear and rejected","Rounded and accepted","Not relevant"],e:"0.20 ≤ 3 × 0.10, so rounded; 0.20 > 0.1875 in."},
+{q:"An indication measures 1/8 in × 1/16 in. Under ASME VIII Appendix 8 it is:",a:["Rounded and accepted","Linear and rejected","Rounded and rejected","Not relevant"],e:"Length is 2× width, so rounded; 1/8 in is within 3/16 in."},
+{q:"An indication measures 5 mm × 1 mm. Under ASME VIII Appendix 8 it is:",a:["Linear and rejected","Rounded and accepted","Rounded and rejected","Not relevant"],e:"5 > 3 × 1, so linear; relevant linear indications are rejected."},
+{q:"The part surface is 35 °F. Using a standard procedure under ASME V Article 6, you should:",a:["Warm the part into 40–125 °F or use a procedure qualified for that temperature","Proceed with a longer dwell","Proceed with a thinner developer","Use fluorescent penetrant only"],e:"35 °F is below the standard range."},
+{q:"The part surface is 130 °F. Under ASME V Article 6 this is:",a:["Outside the standard range: let it cool or use a qualified procedure","Acceptable","Acceptable with a shorter dwell","Acceptable for visible dye only"],e:"The upper limit is 125 °F (52 °C)."},
+{q:"UV-A at the examination surface reads 800 µW/cm². Under ASME V this is:",a:["Not acceptable: at least 1000 µW/cm² is required","Acceptable","Acceptable if ambient light is low","Acceptable for visible dye"],e:"Move the lamp closer or replace it, then re-measure."},
+{q:"Ambient light in the fluorescent booth reads 5 fc. Under ASME V this is:",a:["Too bright: maximum is 2 fc","Acceptable","Too dark","Acceptable if UV-A exceeds 1000 µW/cm²"],e:"Darken the area before examining."},
+{q:"White light at the surface reads 60 fc for a visible dye examination. Under ASME V you should:",a:["Increase lighting to at least 100 fc","Proceed","Switch to fluorescent","Use a thicker developer"],e:"The minimum is 100 fc (1076 lx)."},
+{q:"A weld examined to ASME V had a penetrant dwell of 3 minutes. The examination is:",a:["Not compliant: minimum dwell for welds is 5 minutes","Compliant","Compliant for fluorescent only","Compliant if indications are seen"],e:"Repeat with at least the minimum dwell."},
+{q:"Final interpretation was made 75 minutes after the developer dried. Under ASME V this is:",a:["Outside the 10–60 minute window; the examination should be repeated","Acceptable","Acceptable for visible dye","Acceptable if no indications were found"],e:"Late interpretation risks blurred, over-bled indications."},
+{q:"An examiner makes final interpretation 4 minutes after developing. Under ASME V:",a:["It is too early: final interpretation is from 10 to 60 minutes","It is correct","It is acceptable for solvent-removable","It is acceptable if indications are clear"],e:"Observing early is fine, but final interpretation waits for 10 minutes."},
+{q:"An operator flushes the weld with solvent from the can to remove excess penetrant. Under ASME V:",a:["This is prohibited; clean and repeat the examination","This is acceptable","This is required","Acceptable for fluorescent only"],e:"Use a dry cloth then a solvent-dampened cloth."},
+{q:"The rinse water for a water-washable penetrant is at 60 psi. Under ASME V this is:",a:["Too high: maximum 50 psi","Acceptable","Too low","Only a problem for visible dye"],e:"High pressure can wash penetrant out of discontinuities."},
+{q:"The rinse water is at 120 °F. Under ASME V this is:",a:["Too hot: maximum 110 °F (43 °C)","Acceptable","Too cold","Only a problem for fluorescent"],e:"Hot water can over-remove penetrant."},
+{q:"A weld was pre-cleaned only 1/2 in beyond the area of interest. Under ASME V this is:",a:["Not enough: at least 1 in (25 mm) is required","Acceptable","More than required","Only required for fluorescent"],e:"Clean the examination surface plus at least 1 in around it."},
+{q:"The black light’s power cord was unplugged and reconnected during the examination. Under ASME V you must:",a:["Re-measure the UV-A intensity before continuing","Continue without checking","Replace the bulb","Wait 1 minute only"],e:"Intensity is measured whenever the power source is interrupted or changed."},
+{q:"A mercury vapour black light was switched on 2 minutes ago. Under ASME V:",a:["Wait until it has warmed up for at least 5 minutes","Begin the examination","Increase the distance","Measure ambient light only"],e:"Output is unstable during warm-up."},
+{q:"Nonaqueous developer is brushed onto an open, accessible weld. Under ASME V this is:",a:["Not compliant: it shall be applied by spraying","Compliant","Preferred","Required"],e:"Only where safety or restricted access prevents spraying may another method be used."},
+{q:"A Level II was certified in January 2022 under an SNT-TC-1A written practice with the maximum interval. Recertification is due by:",a:["January 2027","January 2025","January 2024","January 2032"],e:"The maximum interval is 5 years."},
+{q:"A Level II candidate scores general 72%, specific 85% and practical 88%, equally weighted. Under SNT-TC-1A they:",a:["Pass: each is at least 70% and the composite is about 82%","Fail the composite","Fail the general exam","Need a re-examination"],e:"(72 + 85 + 88) / 3 ≈ 81.7%."},
+{q:"A candidate scores general 68%, specific 95% and practical 95%. Under SNT-TC-1A they:",a:["Fail: the general exam is below 70%","Pass on composite","Pass because the average is over 80%","Pass with a warning"],e:"Every examination needs at least 70%."},
+{q:"A candidate scores general 75%, specific 78% and practical 80%, equally weighted. Under SNT-TC-1A they:",a:["Fail: composite about 77.7% is below 80%","Pass","Fail the general exam","Fail the practical"],e:"Each exam passes, but the composite does not."},
+{q:"A Level II’s last near-vision test was 14 months ago. Under SNT-TC-1A:",a:["It is overdue: near vision must be checked at least annually","It is valid for 5 years","It is valid for 2 years","No vision test is needed for PT"],e:"Re-test before performing further examinations."},
+{q:"A penetrant system will be used on an austenitic stainless steel weld. You should check that the products have:",a:["Certification of halogen (and sulphur) content","A magnetic permeability certificate","A flash point above 100 °C only","A fluorescence brightness certificate only"],e:"Residues can cause stress corrosion in austenitic stainless steels."},
+{q:"An ASME weld has a relevant indication 1/4 in long and 1/8 in wide. It is:",a:["Rounded and rejected (greater than 3/16 in)","Linear and rejected","Rounded and accepted","Not relevant"],e:"1/4 ≤ 3 × 1/8, so rounded; 1/4 in > 3/16 in."},
+{q:"Under ASME V, which document must the penetrant examination follow?",a:["A written procedure meeting Article 6 requirements","Any manufacturer’s leaflet","Verbal instructions from the welder","The acceptance code only"],e:"The procedure must specify materials, methods, times and temperatures."}
+]
+};
+
 /* ===================== UTILITIES ===================== */
 function rnd(n){ if(window.crypto&&crypto.getRandomValues){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;} return Math.floor(Math.random()*n); }
 function shuffle(arr){ for(let i=arr.length-1;i>0;i--){const j=rnd(i+1);[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
@@ -1241,8 +1422,11 @@ const LET = ["A","B","C","D","E"];
 const NQ = 40, PASS = 70;
 const PAPERS = {g:{name:"General theory", sec:120, info:"Closed book, 2 minutes per question"}, s:{name:"Specific theory", sec:180, info:"Open book in the real exam, 3 minutes per question"}};
 const DIFFS = {m:"Medium", h:"Hard"};
-const METHOD = {mt:"Magnetic particle testing", pt:"Penetrant testing", vt:"Visual testing"};
-const CFG = {mt:{p:"g",d:"m"}, pt:{p:"g",d:"m"}, vt:{p:"g",d:"m"}};
+const METHOD = {mt:"Magnetic particle testing", pt:"Penetrant testing", vt:"Visual testing", asnt:"Liquid penetrant (ASNT SNT-TC-1A)"};
+const ASNT_PAPERS = {g:{name:"General (Level II)", sec:120, nq:40, info:"SNT-TC-1A minimum 40 questions, closed book"}, s:{name:"Specific (codes)", sec:180, nq:20, info:"SNT-TC-1A minimum 20 questions on ASME V Art. 6, ASME VIII App. 8, SE-165 and SNT-TC-1A"}};
+function papersFor(key){ return key==="asnt" ? ASNT_PAPERS : PAPERS; }
+function paperOf(key){ return papersFor(key)[CFG[key].p]; }
+const CFG = {mt:{p:"g",d:"m"}, pt:{p:"g",d:"m"}, vt:{p:"g",d:"m"}, asnt:{p:"g",d:"m"}};
 const POOLS = {};
 ["mt","pt","vt"].forEach(k=>{
   const P = POOLS[k] = {gm:[],sm:[],gh:[],sh:[]};
@@ -1250,15 +1434,16 @@ const POOLS = {};
   Object.keys(P).forEach(c=> P[c].push(...((EXTRA[k]&&EXTRA[k][c])||[])));
   P.sm.push(...WELD.m); P.sh.push(...WELD.h);
 });
-function titleFor(key){ if(key==="pcn") return "PCN scheme and BS EN ISO 9712"; const c=CFG[key]; return `${METHOD[key]}: ${PAPERS[c.p].name}, ${DIFFS[c.d]}`; }
+POOLS.asnt = ASNT;
+function titleFor(key){ if(key==="pcn") return "PCN scheme and BS EN ISO 9712"; const c=CFG[key]; return `${METHOD[key]}: ${paperOf(key).name}, ${DIFFS[c.d]}`; }
 function selHTML(key){
   if(key==="pcn") return "";
   const c=CFG[key];
   const b=(attr,v,label,cur,extra="")=>`<button data-${attr}="${v}" class="${extra}" aria-pressed="${cur===v}">${label}</button>`;
   return `<div class="sel">
-    <div class="seg"><span>Paper</span><div class="grp">${b("paper","g","General theory",c.p)}${b("paper","s","Specific theory",c.p)}</div></div>
+    <div class="seg"><span>Paper</span><div class="grp">${b("paper","g",papersFor(key).g.name,c.p)}${b("paper","s",papersFor(key).s.name,c.p)}</div></div>
     <div class="seg"><span>Level</span><div class="grp">${b("diff","m","Medium",c.d)}${b("diff","h","Hard",c.d,"hard")}</div></div>
-    <span class="selinfo">${PAPERS[c.p].info}. ${POOLS[key][c.p+c.d].length} questions in this bank.</span>
+    <span class="selinfo">${paperOf(key).info}. ${POOLS[key][c.p+c.d].length} questions in this bank.${key==="asnt"?" Pass: 70% per exam and 80% composite.":""}</span>
   </div>`;
 }
 
@@ -1266,10 +1451,11 @@ function selHTML(key){
 const state = {};
 function newTest(key){
   const src = key==="pcn" ? BANK.pcn : POOLS[key][CFG[key].p+CFG[key].d];
-  const pool = shuffle(src.slice()).slice(0, Math.min(NQ, src.length));
+  const nq = key==='pcn' ? NQ : (paperOf(key).nq || NQ);
+  const pool = shuffle(src.slice()).slice(0, Math.min(nq, src.length));
   state[key] = {
     items: pool.map(it => { const opts = shuffle(it.a.map((t,i)=>({t, ok:i===0}))); return {q:it.q, opts, c:opts.findIndex(o=>o.ok), e:it.e}; }),
-    ans: Array(pool.length).fill(null), cur:0, start:Date.now(), done:false, endAt:null, review:false, sec: key==='pcn' ? 120 : PAPERS[CFG[key].p].sec
+    ans: Array(pool.length).fill(null), cur:0, start:Date.now(), done:false, endAt:null, review:false, sec: key==='pcn' ? 120 : paperOf(key).sec
   };
   render(key);
 }
@@ -1341,7 +1527,7 @@ function renderResults(key){
     <div class="qbar"><div class="ttl">${titleFor(key)}</div><button class="btn primary" data-act="new">New random test</button></div>
     <div class="results">
       <div class="big">${pct}%</div>
-      <div class="verdict ${pass?"pass":"fail"}">${pass?"Pass. You reached the 70% pass mark.":"Below the 70% pass mark."}</div>
+      <div class="verdict ${pass?"pass":"fail"}">${pass?"Pass. You reached the 70% pass mark.":"Below the 70% pass mark."}</div>${key==="asnt"?`<p style="margin:6px 0 0;color:var(--muted)">SNT-TC-1A also needs an 80% composite across the general, specific and practical exams, so aim for ${pct>=80?"this score or better":"80% or more"}.</p>`:""}
       <p style="margin:8px 0 0;color:var(--muted)">${c.r} right, ${c.w} wrong${unanswered?`, ${unanswered} not answered`:""}, out of ${c.n}. Time used ${fmt(used)} of ${fmt(c.n*s.sec)} allowed.</p>
       <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn" data-act="review">Review all questions</button></div>
       ${list}
@@ -1355,7 +1541,7 @@ function answer(key, i){
 }
 function go(key, i){ const s=state[key]; if(i<0||i>=s.items.length) return; s.cur=i; render(key); }
 
-["mt","pt","vt","pcn"].forEach(key=>{
+["mt","pt","vt","asnt","pcn"].forEach(key=>{
   const p = document.getElementById("panel-"+key);
   p.addEventListener("click", e=>{
     const s = state[key];
@@ -1618,7 +1804,7 @@ async function sha256(text){
     if(ok){
       document.body.classList.remove("locked");
       pw.value="";
-      ["mt","pt","vt","pcn"].forEach(k=>{ if(state[k]) state[k].start=Date.now(); }); // timers start on unlock
+      ["mt","pt","vt","asnt","pcn"].forEach(k=>{ if(state[k]) state[k].start=Date.now(); }); // timers start on unlock
       tick();
       return;
     }
