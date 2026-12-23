@@ -451,6 +451,73 @@ body.mini #side .brand .logo .gl{display:block;height:30px}
 #side .brand .app small{display:none}
 body.mini #side .brand{align-items:center}
 
+/* =========== Sidebar v2: light, clean, K2I ============ */
+#side{background:#fff;color:var(--ink2);border-right:1px solid var(--line);padding:0;gap:0;display:flex;flex-direction:column;overflow:hidden}
+#side .shead{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:18px 16px 4px 20px}
+#side .brand{flex-direction:row;padding:0;flex:none;align-items:center}
+#side .brand img.full{height:46px;width:auto;display:block}
+#side .brand img.gl{height:34px;width:auto;display:none}
+.sapp{padding:2px 20px 14px;font-size:.78rem;font-weight:800;color:var(--muted);letter-spacing:.02em;border-bottom:1px solid var(--line)}
+.sbtn{width:34px;height:34px;border-radius:10px;color:var(--muted);border:1px solid var(--line)}
+.sbtn:hover{background:var(--sunk);color:var(--brand)}
+.sscroll{flex:1;overflow-y:auto;padding:6px 12px 12px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.sh{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9A92AE;padding:16px 10px 6px}
+.snav,.mods{display:flex;flex-direction:column;gap:2px}
+.sl{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--ink2);font-size:.92rem;font-weight:650;position:relative}
+.sl .si{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;color:var(--muted);flex-shrink:0}
+.sl .si .ic{width:19px;height:19px}
+.sl:hover{background:var(--sunk);color:var(--ink)}
+.sl:hover .si{color:var(--brand)}
+.sl.on{background:#F1EBFA;color:var(--brand);font-weight:800}
+.sl.on .si{background:var(--brand);color:#fff}
+.sl.on::before,.sm.on::before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--red)}
+.cnt{font-size:.7rem;background:var(--red);color:#fff;border-radius:10px;padding:0 7px;line-height:1.7;font-weight:800;margin-left:auto}
+.mods{margin:0;padding:0;border:0}
+.sg{font-size:.74rem;font-weight:700;color:var(--muted);padding:10px 10px 3px;white-space:nowrap}
+.sm{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;text-decoration:none;font-size:.89rem;font-weight:600;color:var(--ink2);position:relative}
+.sm:hover{background:var(--sunk);color:var(--ink)}
+.sm.on{background:#F1EBFA;color:var(--brand);font-weight:800}
+.badge{min-width:40px;height:26px;border-radius:8px;font-size:.66rem;background:color-mix(in srgb,var(--mc) 12%,#fff);color:var(--mc);border:1px solid color-mix(in srgb,var(--mc) 25%,#fff)}
+.sm.on .badge{background:var(--mc);color:#fff;border-color:var(--mc)}
+.sm .nm{flex:1;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm .st{font-size:.74rem;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.sm .done{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff}
+.sm .done .ic{width:13px;height:13px;stroke-width:3}
+.sprog{display:flex;align-items:center;gap:12px;margin:0 12px 14px;padding:12px;border-radius:14px;background:var(--sunk);text-decoration:none;flex-shrink:0}
+.sprog:hover{background:#ECE6F5}
+.sprog .ring{--track:#E0D9EC;flex-shrink:0}
+.sprog .lbl{display:flex;flex-direction:column;line-height:1.3}
+.sprog b{font-size:.86rem;color:var(--ink)}
+.sprog span span{font-size:.76rem;color:var(--muted)}
+/* collapsed rail */
+body.mini #side .shead{flex-direction:column;padding:16px 0 10px;gap:12px}
+body.mini #side .brand img.full{display:none}
+body.mini #side .brand img.gl{display:block}
+body.mini .sscroll{padding:4px 10px 10px}
+body.mini .sh{padding:10px 0 4px;text-align:center;font-size:0;height:14px;border-top:1px solid var(--line);margin-top:8px}
+body.mini .sg{display:none}
+body.mini .sl,body.mini .sm{justify-content:center;padding:6px}
+body.mini .sl.on::before,body.mini .sm.on::before{left:-10px}
+body.mini .cnt{position:absolute;top:0;right:2px;padding:0 5px;font-size:.6rem}
+body.mini .sprog{margin:0 10px 12px;padding:8px;justify-content:center}
+/* top bar (tablet/phone) matches the light sidebar */
+@media (max-width:1023px){
+  .mtop{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);box-shadow:0 1px 8px rgba(46,11,99,.05)}
+  .mtop .brand .logo{background:transparent;padding:0}
+  .mtop .brand .logo img{height:34px}
+  .mtop .brand .app{color:var(--muted);font-size:.85rem;font-weight:800;border-left:1px solid var(--line);padding-left:10px}
+  .burger{border:1px solid var(--line2);color:var(--brand);background:#fff}
+  #side{width:296px;box-shadow:0 0 40px rgba(32,10,72,.25)}
+  #side .brand img.full{display:block!important}#side .brand img.gl{display:none!important}
+  body.mini .lbl{display:initial}body.mini .sl,body.mini .sm{justify-content:flex-start;padding:8px 10px}body.mini .sg{display:block}
+  body.mini .sh{font-size:.7rem;height:auto;border:0;text-align:left;padding:16px 10px 6px;margin:0}
+  body.mini #side .shead{flex-direction:row;padding:18px 16px 4px 20px}
+  body.mini .sprog{margin:0 12px 14px;padding:12px;justify-content:flex-start}
+  .sm .nm{white-space:normal}
+}
+
+.sm .nm{white-space:normal;overflow:visible}
+
 /* ---------- instruction forms ---------- */
 .ftools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
 .ftools .prog{margin-right:auto;font-size:.92rem;color:var(--muted)}
@@ -3296,23 +3363,34 @@ let NAVKEY="home";
 function navCurrent(key){ NAVKEY=key; renderSide(); }
 function renderSide(){
   const side=document.getElementById("side"); if(!side) return;
-  const cc=cardCounts("all"), mis=mistakeIds().length;
+  const cc=cardCounts("all"), mis=mistakeIds().length, mini=document.body.classList.contains("mini");
   const groups=[...new Set(MODULES.map(m=>m.group))];
-  const link=(k,href,ic,label,extra="")=>`<a href="${href}" class="sl ${NAVKEY===k?"on":""}" ${NAVKEY===k?'aria-current="page"':""} title="${esc(label)}">${icon(ic)}<span class="lbl">${label}</span>${extra}</a>`;
-  side.innerHTML=`<div class="shead"><a class="brand" href="#/" title="K2I NDT Academy"><span class="logo"><img class="full" src="${LOGO_FULL}" alt="K2I Karsa Kencana Indonesia"><img class="gl" src="${LOGO_GLOBE}" alt="K2I"></span><span class="lbl app">NDT Academy<small>Karsa Kencana Indonesia</small></span></a>
-    <button class="sbtn mini-t" type="button" data-side="mini" aria-label="${document.body.classList.contains("mini")?"Expand sidebar":"Collapse sidebar"}" title="${document.body.classList.contains("mini")?"Expand sidebar":"Collapse sidebar"}">${icon(document.body.classList.contains("mini")?"expand":"collapse")}</button>
-    <button class="sbtn close-t" type="button" data-side="close" aria-label="Close menu">${icon("close")}</button></div>
-  <nav aria-label="Study" class="snav">
-    ${link("home","#/","home","Dashboard")}
-    ${link("courses","#/courses","grid","All modules")}
-    ${link("cards","#/cards/due","cards","Flashcards",cc.due?`<b class="cnt">${cc.due}</b>`:"")}
-    ${link("mistakes","#/mistakes","mistakes","My mistakes",mis?`<b class="cnt">${mis}</b>`:"")}
-    ${link("mixed","#/mixed","mixed","Mixed mock exam")}
-    ${link("glossary","#/glossary","glossary","Glossary")}
-    ${link("progress","#/progress","progress","Progress")}
-  </nav>
-  <nav aria-label="Modules" class="mods">${groups.map(g=>`<div class="sg"><span class="lbl">${esc(g)}</span></div>${MODULES.filter(m=>m.group===g).map(m=>`<a href="#/m/${m.id}" class="sm ${NAVKEY===m.id?"on":""}" style="--mc:${m.color}" ${NAVKEY===m.id?'aria-current="page"':""} title="${esc(m.name)}"><span class="badge">${esc(m.code)}</span><span class="lbl nm">${esc(m.name)}</span><span class="lbl">${meter(m.id)}</span></a>`).join("")}`).join("")}</nav>
-  <div class="sfoot">${link("ptf","#/practical/pt","form","PT instruction form")}${link("mtf","#/practical/mt","form","MT instruction form")}</div>`;
+  const dl=doneLessons(), tl=totalLessons(), pct=Math.round(dl/tl*100);
+  const link=(k,href,ic,label,extra="")=>`<a href="${href}" class="sl ${NAVKEY===k?"on":""}" ${NAVKEY===k?'aria-current="page"':""} title="${esc(label)}"><span class="si">${icon(ic)}</span><span class="lbl">${label}</span>${extra}</a>`;
+  const modRow=m=>{ const lp=lessonPct(m.id), lv=mastery(m.id);
+    return `<a href="#/m/${m.id}" class="sm ${NAVKEY===m.id?"on":""}" style="--mc:${m.color}" ${NAVKEY===m.id?'aria-current="page"':""} title="${esc(m.name)}"><span class="badge">${esc(m.code)}</span><span class="lbl nm">${esc(m.name)}</span><span class="lbl st">${lv===3?`<span class="done" title="Exam-ready">${icon("check")}</span>`:(lp?`${lp}%`:"")}</span></a>`; };
+  side.innerHTML=`<div class="shead">
+      <a class="brand" href="#/" title="K2I NDT Academy"><img class="full" src="${LOGO_FULL}" alt="K2I Karsa Kencana Indonesia"><img class="gl" src="${LOGO_GLOBE}" alt="K2I"></a>
+      <button class="sbtn mini-t" type="button" data-side="mini" aria-label="${mini?"Expand sidebar":"Collapse sidebar"}" title="${mini?"Expand sidebar":"Collapse sidebar"}">${icon(mini?"expand":"collapse")}</button>
+      <button class="sbtn close-t" type="button" data-side="close" aria-label="Close menu">${icon("close")}</button></div>
+    <div class="sapp lbl">NDT Academy</div>
+    <div class="sscroll">
+      <div class="sh lbl">Menu</div>
+      <nav aria-label="Study" class="snav">
+        ${link("home","#/","home","Dashboard")}
+        ${link("courses","#/courses","grid","All modules")}
+        ${link("cards","#/cards/due","cards","Flashcards",cc.due?`<b class="cnt">${cc.due}</b>`:"")}
+        ${link("mistakes","#/mistakes","mistakes","My mistakes",mis?`<b class="cnt">${mis}</b>`:"")}
+        ${link("mixed","#/mixed","mixed","Mixed mock exam")}
+        ${link("glossary","#/glossary","glossary","Glossary")}
+        ${link("progress","#/progress","progress","Progress")}
+      </nav>
+      <div class="sh lbl">Modules</div>
+      <nav aria-label="Modules" class="mods">${groups.map(g=>`<div class="sg lbl">${esc(g)}</div>${MODULES.filter(m=>m.group===g).map(modRow).join("")}`).join("")}</nav>
+      <div class="sh lbl">Practical</div>
+      <nav aria-label="Practical" class="snav">${link("ptf","#/practical/pt","form","PT instruction form")}${link("mtf","#/practical/mt","form","MT instruction form")}</nav>
+    </div>
+    <a class="sprog" href="#/progress" title="Overall progress ${pct}%">${ring(pct,40,5,"var(--brand)")}<span class="lbl"><b>${pct}% complete</b><span>${dl} of ${tl} lessons</span></span></a>`;
   side.querySelector('[data-side="mini"]').onclick=()=>{ document.body.classList.toggle("mini"); S.mini=document.body.classList.contains("mini"); save(); renderSide(); };
   side.querySelector('[data-side="close"]').onclick=()=>document.body.classList.remove("navopen");
 }
